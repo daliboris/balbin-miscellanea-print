@@ -1,0 +1,71 @@
+<t:test xmlns:t="http://xproc.org/ns/testsuite/3.0" expected="pass">
+
+<t:info>
+  <t:title>xidml:read-idml – an IDML file as the template</t:title>
+  <t:revision-history>
+    <t:revision>
+      <t:date>2026-11-28</t:date>
+      <t:author>
+        <t:name>Boris Lehečka</t:name>
+      </t:author>
+      <t:description xmlns="http://www.w3.org/1999/xhtml">
+        <p>Initial version.</p>
+      </t:description>
+    </t:revision>
+  </t:revision-history>
+</t:info>
+
+<t:description xmlns="http://www.w3.org/1999/xhtml">
+  <p>Creates an IDML document from the TEI sample and uses it as the IDML template of a second run
+    (port <code>idml</code>). Checks that the template's document pages and stories are replaced by the
+    generated ones, its master spreads and their stories are kept, and that the references in
+    <code>designmap.xml</code>, spreads and stories are consistent.</p>
+</t:description>
+
+<t:pipeline>
+  <p:declare-step xmlns:p="http://www.w3.org/ns/xproc"
+    xmlns:xidml="https://www.daliboris.cz/ns/xproc/idml" version="3.0">
+    <p:import href="../xproc/idml-library.xpl" />
+    <p:output port="result" />
+    <xidml:create-document name="template">
+      <p:with-input href="../content/tei-balbin/local.miscellanea-decas-ii-liber-i-08-09.xml" />
+    </xidml:create-document>
+    <xidml:convert-content name="content">
+      <p:with-input href="../content/tei-balbin/local.miscellanea-decas-ii-liber-i-08-09.xml" />
+    </xidml:convert-content>
+    <xidml:prepare-input>
+      <p:with-input href="../config/balbin-B5.xml" />
+      <p:with-input port="content" pipe="result@content" />
+      <p:with-input port="idml" pipe="result@template" />
+    </xidml:prepare-input>
+    <xidml:create-parts />
+  </p:declare-step>
+</t:pipeline>
+
+<t:schematron>
+  <s:schema xmlns:s="http://purl.oclc.org/dsdl/schematron" queryBinding="xslt2">
+     <s:ns prefix="xidml" uri="https://www.daliboris.cz/ns/xproc/idml"/>
+     <s:ns prefix="idPkg" uri="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging"/>
+     <s:pattern>
+       <s:rule context="/xidml:package">
+         <s:let name="parts" value="xidml:part"/>
+         <s:let name="dm" value="$parts[@name = 'designmap.xml']/Document"/>
+         <s:let name="story-ids" value="$parts[starts-with(@name, 'Stories/')]/*/Story/@Self"/>
+         <s:let name="pages" value="$parts[starts-with(@name, 'Spreads/')]//Spread/Page"/>
+         <s:assert test="count($dm/idPkg:MasterSpread) = 3">The 3 master spreads of the template are not kept.</s:assert>
+         <s:assert test="every $m in ('uMT_headL', 'uMT_headR', 'uMO_folioR') satisfies $m = $story-ids">Stories of the template's master spreads are missing.</s:assert>
+         <s:assert test="every $r in $dm/idPkg:*/@src satisfies $r = $parts/@name">designmap.xml refers to a missing part.</s:assert>
+         <s:assert test="count($dm/idPkg:Story) = count($story-ids)">Not every story is referenced exactly once in designmap.xml.</s:assert>
+         <s:assert test="every $s in tokenize($dm/@StoryList) satisfies $s = $story-ids">StoryList refers to a missing story.</s:assert>
+         <s:assert test="count($dm/Section) = 1 and $dm/Section/@PageStart = $pages[1]/@Self">The numbering section does not start on the first page.</s:assert>
+         <s:assert test="count($dm/Index) = 1">Expected one Index in designmap.xml.</s:assert>
+         <s:assert test="every $m in $pages/@AppliedMaster[. != 'n'] satisfies $m = $parts//MasterSpread/@Self">A page refers to an unknown master.</s:assert>
+         <s:assert test="every $f in $parts//@OverriddenMasterPageItem satisfies $f = $parts//MasterSpread//TextFrame/@Self">A frame overrides an unknown master item.</s:assert>
+         <s:assert test="every $s in $parts//TextFrame/@ParentStory satisfies $s = $story-ids">A text frame refers to a missing story.</s:assert>
+         <s:assert test="$parts//DocumentPreference/@PagesPerDocument = count($pages)">PagesPerDocument does not match the pages.</s:assert>
+         <s:assert test="count($parts[@name = 'Resources/Styles.xml']//ParagraphStyle[@Name = 'Text']) = 1">A style of the configuration is duplicated in the template's styles.</s:assert>
+       </s:rule>
+     </s:pattern>
+  </s:schema>
+</t:schematron>
+</t:test>

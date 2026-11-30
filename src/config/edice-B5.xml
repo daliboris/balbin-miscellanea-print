@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Konfigurace IDML šablony: knižní edice, formát B5.
+  Délkové hodnoty lze zapisovat s jednotkou (mm, cm, pt, in); bez jednotky = body (pt).
+  Atributy začínající velkým písmenem u stylů se kopírují do IDML beze změny
+  (PointSize, FontStyle, Justification, SpaceBefore …), hodnoty s jednotkou se převedou na body.
+-->
+<idc:template xmlns:idc="https://www.daliboris.cz/ns/idml/config"
+  name="Edice B5" content="../content/ukazka-edice.xml">
+
+  <!-- dokument -->
+  <idc:document dom-version="8.0" width="176mm" height="250mm" facing-pages="true"
+    bleed="3mm" language="$ID/Czech" font="Libertinus Serif" units="Millimeters" />
+
+  <!-- sazební obrazec -->
+  <idc:margins top="18mm" bottom="22mm" inside="18mm" outside="42mm" gutter="5mm" />
+  <idc:baseline-grid start="10pt" increment="13pt" />
+
+  <!-- marginálie: ukotvené rámečky na vnějším okraji -->
+  <idc:marginalia width="30mm" gap="5mm" first-baseline="7pt"
+    object-style="Marginálie" paragraph-style="Marginálie" />
+
+  <!-- poznámky pod čarou -->
+  <idc:footnotes marker-style="Značka poznámky" text-style="Poznámka pod čarou"
+    rule="true" rule-weight="0.5pt" rule-length="20mm" space-between="2pt" spacer="9pt" />
+
+  <!-- vzorové strany -->
+  <idc:masters>
+    <idc:master prefix="A" name="Úvod" columns="1">
+      <idc:header verso="Název publikace" recto="Úvod" top="9mm" height="5mm"
+        style-verso="Živé záhlaví" style-recto="Živé záhlaví – pravá" />
+    </idc:master>
+    <idc:master prefix="B" name="Edice" columns="1">
+      <idc:header verso="Název publikace" recto="Edice" top="9mm" height="5mm"
+        style-verso="Živé záhlaví" style-recto="Živé záhlaví – pravá" />
+    </idc:master>
+    <idc:master prefix="C" name="Rejstříky" columns="2">
+      <idc:header verso="Název publikace" recto="Rejstříky" top="9mm" height="5mm"
+        style-verso="Živé záhlaví" style-recto="Živé záhlaví – pravá" />
+    </idc:master>
+    <idc:master prefix="D" name="Obsah" columns="1">
+      <idc:folio bottom="10mm" height="5mm" style="Folio dole" />
+    </idc:master>
+  </idc:masters>
+
+  <!-- obsah: mapování nadpisů na styly obsahu (pro zástupnou sazbu) -->
+  <idc:toc title="Obsah" title-style="Obsah – nadpis">
+    <idc:entry source="Nadpis 1" format="Obsah 1" />
+    <idc:entry source="Nadpis 2" format="Obsah 2" />
+  </idc:toc>
+
+  <!-- rejstříky: témata 1. úrovně = kategorie -->
+  <idc:indexes heading-style="Rejstřík – nadpis" level1-style="Rejstřík 1" level2-style="Rejstřík 2"
+    collation="http://www.w3.org/2013/collation/UCA?lang=cs;fallback=yes">
+    <idc:index id="mista" title="Rejstřík míst" />
+    <idc:index id="osoby" title="Rejstřík osob" />
+    <idc:index id="rody" title="Rejstřík šlechtických rodů" />
+    <idc:index id="instituce" title="Rejstřík institucí" />
+  </idc:indexes>
+
+  <!-- styly -->
+  <idc:styles>
+    <idc:paragraph name="$ID/NormalParagraphStyle" PointSize="10.5" leading="13pt" FontStyle="Regular"
+      Hyphenation="true" Justification="LeftJustified" />
+
+    <idc:paragraph name="Úvod – text" FirstLineIndent="13pt" />
+    <idc:paragraph name="Úvod – první odstavec" next="Úvod – text" FirstLineIndent="0" />
+    <idc:paragraph name="Nadpis 1" next="Úvod – první odstavec" PointSize="16" leading="20pt" SpaceAfter="26pt"
+      KeepWithNext="2" Justification="LeftAlign" Hyphenation="false" />
+    <idc:paragraph name="Nadpis 2" next="Úvod – první odstavec" PointSize="12" leading="15pt" FontStyle="Bold"
+      SpaceBefore="13pt" SpaceAfter="6.5pt" KeepWithNext="2" Justification="LeftAlign" Hyphenation="false" />
+
+    <idc:paragraph name="Edice – záhlaví listiny" next="Edice – datace" FontStyle="Bold" SpaceBefore="19.5pt"
+      KeepWithNext="3" Justification="CenterAlign" Hyphenation="false" />
+    <idc:paragraph name="Edice – datace" next="Edice – regest" FontStyle="Italic" SpaceAfter="6.5pt"
+      KeepWithNext="2" Justification="CenterAlign" Hyphenation="false" />
+    <idc:paragraph name="Edice – regest" next="Edice – text" PointSize="9.5" leading="12pt" LeftIndent="14pt"
+      RightIndent="14pt" SpaceAfter="9.75pt" KeepWithNext="2" />
+    <idc:paragraph name="Edice – text" FirstLineIndent="13pt" />
+
+    <idc:paragraph name="Marginálie" PointSize="8" leading="10pt" Justification="ToBindingSide" Hyphenation="false" />
+    <idc:paragraph name="Poznámka pod čarou" PointSize="8" leading="10pt" LeftIndent="12pt" FirstLineIndent="-12pt" />
+
+    <idc:paragraph name="Živé záhlaví" PointSize="8.5" leading="10pt" Justification="LeftAlign" Hyphenation="false">
+      <idc:tab position="text-width" align="RightAlign" />
+    </idc:paragraph>
+    <idc:paragraph name="Živé záhlaví – pravá" based-on="Živé záhlaví" />
+    <idc:paragraph name="Folio dole" PointSize="8.5" leading="10pt" Justification="CenterAlign" />
+
+    <idc:paragraph name="Obsah – nadpis" based-on="Nadpis 1" next="Obsah 1" />
+    <idc:paragraph name="Obsah 1" SpaceBefore="6.5pt" Justification="LeftAlign" Hyphenation="false" />
+    <idc:paragraph name="Obsah 2" based-on="Obsah 1" SpaceBefore="0" LeftIndent="13pt" />
+
+    <idc:paragraph name="Rejstřík – nadpis" PointSize="12" leading="15pt" FontStyle="Bold" SpaceAfter="13pt"
+      KeepWithNext="3" Justification="LeftAlign" Hyphenation="false" SpanColumnType="SpanColumns"
+      StartParagraph="NextPage" />
+    <idc:paragraph name="Rejstřík 1" PointSize="9" leading="11pt" LeftIndent="10pt" FirstLineIndent="-10pt"
+      Justification="LeftAlign" />
+    <idc:paragraph name="Rejstřík 2" based-on="Rejstřík 1" LeftIndent="20pt" />
+
+    <idc:character name="Značka poznámky" />
+    <idc:character name="Kurzíva" shortcut="i" FontStyle="Italic" />
+    <idc:character name="Tučně" shortcut="b" FontStyle="Bold" />
+    <idc:character name="Kapitálky" shortcut="sc" Capitalization="SmallCaps" />
+    <idc:character name="Rejstřík – strany" />
+  </idc:styles>
+</idc:template>

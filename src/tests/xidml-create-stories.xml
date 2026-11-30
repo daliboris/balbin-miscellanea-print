@@ -1,0 +1,63 @@
+<t:test xmlns:t="http://xproc.org/ns/testsuite/3.0" expected="pass">
+
+<t:info>
+  <t:title>xidml:create-stories – the IDML stories of a TEI document</t:title>
+  <t:revision-history>
+    <t:revision>
+      <t:date>2026-11-29</t:date>
+      <t:author>
+        <t:name>Boris Lehečka</t:name>
+      </t:author>
+      <t:description xmlns="http://www.w3.org/1999/xhtml">
+        <p>Initial version.</p>
+      </t:description>
+    </t:revision>
+    <t:revision>
+      <t:date>2026-11-29</t:date>
+      <t:author>
+        <t:name>Boris Lehečka</t:name>
+      </t:author>
+      <t:description xmlns="http://www.w3.org/1999/xhtml">
+        <p>All chapters are one text section by default (<code>chapter-start="continue"</code>): one
+          section story instead of two.</p>
+      </t:description>
+    </t:revision>
+  </t:revision-history>
+</t:info>
+
+<t:description xmlns="http://www.w3.org/1999/xhtml">
+  <p>Converts the TEI sample (two chapters, one text section) into IDML stories only. The result is
+    <code>xidml:stories</code> with the story of the text section first (not of the generated table of
+    contents and indexes, nor of the master spreads) and then the 83 stories of the anchored marginal
+    frames, each referred to by a frame in the section story.</p>
+</t:description>
+
+<t:pipeline>
+  <p:declare-step xmlns:p="http://www.w3.org/ns/xproc"
+    xmlns:xidml="https://www.daliboris.cz/ns/xproc/idml" version="3.0">
+    <p:import href="../xproc/idml-library.xpl" />
+    <p:output port="result" />
+    <xidml:create-stories>
+      <p:with-input href="../content/tei-balbin/local.miscellanea-decas-ii-liber-i-08-09.xml" />
+    </xidml:create-stories>
+  </p:declare-step>
+</t:pipeline>
+
+<t:schematron>
+  <s:schema xmlns:s="http://purl.oclc.org/dsdl/schematron" queryBinding="xslt2">
+     <s:ns prefix="xidml" uri="https://www.daliboris.cz/ns/xproc/idml"/>
+     <s:pattern>
+       <s:rule context="/xidml:stories">
+         <s:let name="sections" value="Story[starts-with(@Self, 'uStSec')]"/>
+         <s:let name="margs" value="Story[starts-with(@Self, 'uStMarg')]"/>
+         <s:assert test="count(*) = count(Story)">Only Story elements are expected.</s:assert>
+         <s:assert test="count($sections) = 1">Expected the story of the one text section (<s:value-of select="string-join($sections/@Self, ' ')"/>).</s:assert>
+         <s:assert test="count($margs) = 83">Expected 83 marginal stories (<s:value-of select="count($margs)"/>).</s:assert>
+         <s:assert test="every $s in $sections satisfies $s &lt;&lt; $margs[1]">The section stories should come first.</s:assert>
+         <s:assert test="every $m in $margs satisfies $sections//TextFrame/@ParentStory = $m/@Self">A marginal story is not anchored in a section story.</s:assert>
+         <s:assert test="count($sections//PageReference) = 636">Expected 636 index markers.</s:assert>
+       </s:rule>
+     </s:pattern>
+  </s:schema>
+</t:schematron>
+</t:test>

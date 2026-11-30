@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Ukázkový obsah šablony.
+  ict:section  – oddíl sazby (vlastní zřetězený text); @master = prefix vzorové strany,
+                 @pages = počet stran, @start = recto|any (recto = začíná na liché straně),
+                 @generate = toc|index (zástupná sazba obsahu / rejstříků)
+  ict:p        – odstavec (@style = odstavcový styl)
+  ict:c        – znakový styl (@style); zkratky ict:i, ict:b, ict:sc dle @shortcut v konfiguraci
+  ict:fn       – poznámka pod čarou
+  ict:marg     – marginálie (ukotvený rámeček)
+  ict:idx      – rejstříková značka (@index, @entry, volitelně @sub, @sort-as)
+  ict:tab, ict:right-tab, ict:br, ict:page-number
+-->
+<ict:content xmlns:ict="https://www.daliboris.cz/ns/idml/content">
+
+  <ict:section master="D" pages="1" generate="toc" />
+
+  <ict:section master="A" pages="2">
+    <ict:p style="Nadpis 1">Úvod</ict:p>
+    <ict:p style="Nadpis 2">Prameny a jejich popis</ict:p>
+    <ict:p style="Úvod – první odstavec">[Vzorový text] Předkládaná edice zpřístupňuje soubor listin
+      z let 1490–1608.<ict:fn>Srov. vzorový odkaz na archivní fond, inv. č. 123.</ict:fn> Listiny se týkají
+      majetkových poměrů pánů <ict:idx index="rody" entry="Pernštejnové"/>z Pernštejna
+      a <ict:idx index="rody" entry="Žerotínové"/>ze Žerotína.</ict:p>
+    <ict:p style="Úvod – text">Druhý odstavec ukazuje základní sazbu s odsazením prvního řádku.<ict:fn>Číslování
+      poznámek běží průběžně.</ict:fn> Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
+      eiusmod tempor incididunt ut labore et dolore magna aliqua.</ict:p>
+    <ict:p style="Nadpis 2">Ediční zásady</ict:p>
+    <ict:p style="Úvod – první odstavec">Marginální přípisky předlohy jsou vysázeny na vnějším okraji
+      strany.<ict:fn>Marginálie jsou <ict:i>ukotvené objekty</ict:i>, při přelomení se posouvají s textem.</ict:fn></ict:p>
+    <ict:p style="Úvod – text"><ict:i>Kurzívou</ict:i> jsou odlišeny doplňky editora, <ict:sc>kapitálkami</ict:sc>
+      jména písařů.</ict:p>
+  </ict:section>
+
+  <ict:section master="B" pages="2">
+    <ict:p style="Nadpis 1">Edice</ict:p>
+    <ict:p style="Edice – záhlaví listiny">1</ict:p>
+    <ict:p style="Edice – datace"><ict:idx index="mista" entry="Tovačov"/>Tovačov, 1490, 3. března</ict:p>
+    <ict:p style="Edice – regest">[Vzorový regest] <ict:idx index="osoby" entry="Pernštejna, Vilém z"/>Vilém
+      z Pernštejna potvrzuje měšťanům <ict:idx index="mista" entry="Olomouc"/>olomouckým jejich práva.</ict:p>
+    <ict:p style="Edice – text"><ict:marg>Na rubu: Tovačov 1490</ict:marg>My <ict:idx index="osoby"
+      entry="Pernštejna, Vilém z"/>Vilém z <ict:idx index="mista" entry="Pernštejn" sub="hrad"/>Pernšteina
+      vyznáváme tímto listem obecně přede všemi,<ict:fn>Slovo „obecně“ připsáno nad řádkem.</ict:fn> kdož jej
+      uzří aneb čtúc slyšeti budú, <ict:marg>Pozdější přípisek: confirmatum</ict:marg>že jsme potvrdili všecka
+      práva a svobody.</ict:p>
+    <ict:p style="Edice – záhlaví listiny">2</ict:p>
+    <ict:p style="Edice – datace"><ict:idx index="mista" entry="Brno"/>Brno, 1608, 12. května</ict:p>
+    <ict:p style="Edice – regest">[Vzorový regest] <ict:idx index="osoby" entry="Žerotína, Karel starší ze"
+      sort-as="Zerotina Karel"/>Karel starší ze Žerotína oznamuje pánům <ict:idx index="rody"
+      entry="Boskovicové"/>z Boskovic ujednání o dědictví.</ict:p>
+    <ict:p style="Edice – text"><ict:marg>fol. 12r</ict:marg>Já Karel starší z Žerotína oznamuji,<ict:fn>Od
+      tohoto místa psáno jinou rukou.</ict:fn> že jest mezi námi smluveno… Psal <ict:idx index="osoby"
+      entry="Bartoš, písař"/><ict:sc>Bartoš</ict:sc>, písař v <ict:idx index="mista" entry="Brno"/>Brně.</ict:p>
+  </ict:section>
+
+  <ict:section master="C" pages="2" generate="index" />
+
+</ict:content>

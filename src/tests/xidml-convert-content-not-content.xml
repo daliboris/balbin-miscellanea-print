@@ -1,0 +1,43 @@
+<t:test xmlns:t="http://xproc.org/ns/testsuite/3.0"
+  xmlns:xidml="https://www.daliboris.cz/ns/xproc/idml" expected="fail" code="xidml:not-content">
+
+<t:info>
+  <t:title>xidml:convert-content – the stylesheet does not produce ict:content</t:title>
+  <t:revision-history>
+    <t:revision>
+      <t:date>2026-11-28</t:date>
+      <t:author>
+        <t:name>Boris Lehečka</t:name>
+      </t:author>
+      <t:description xmlns="http://www.w3.org/1999/xhtml">
+        <p>Initial version.</p>
+      </t:description>
+    </t:revision>
+  </t:revision-history>
+</t:info>
+
+<t:description xmlns="http://www.w3.org/1999/xhtml">
+  <p>A stylesheet whose result is not <code>ict:content</code> makes the step fail with
+    <code>xidml:not-content</code>.</p>
+</t:description>
+
+<t:pipeline>
+  <p:declare-step xmlns:p="http://www.w3.org/ns/xproc"
+    xmlns:xidml="https://www.daliboris.cz/ns/xproc/idml" version="3.0">
+    <p:import href="../xproc/idml-library.xpl" />
+    <p:output port="result" />
+    <xidml:convert-content>
+      <p:with-input>
+        <p:inline><TEI xmlns="http://www.tei-c.org/ns/1.0" /></p:inline>
+      </p:with-input>
+      <p:with-input port="stylesheet">
+        <p:inline>
+          <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="3.0">
+            <xsl:template match="/"><wrong /></xsl:template>
+          </xsl:stylesheet>
+        </p:inline>
+      </p:with-input>
+    </xidml:convert-content>
+  </p:declare-step>
+</t:pipeline>
+</t:test>

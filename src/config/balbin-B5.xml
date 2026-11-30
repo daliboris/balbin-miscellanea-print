@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  IDML template configuration: Bohuslav Balbín, Miscellanea historica regni Bohemiae
+  (Czech translation), B5. Used by xproc/create-idml-document.xpl together with the
+  stylesheet xslt/tei/balbin-to-content.xsl, which produces content with these style names.
+
+  Lengths may carry a unit (mm, cm, pt, in); without a unit they are points.
+  Style attributes starting with an uppercase letter are copied to IDML unchanged.
+
+  Section pages are estimated from the amount of text (idc:pagination); with smart-reflow="true"
+  InDesign adds pages to an overflowing story and deletes empty ones.
+-->
+<idc:template xmlns:idc="https://www.daliboris.cz/ns/idml/config" name="Balbín – Miscellanea B5">
+
+  <!-- document -->
+  <idc:document dom-version="8.0" width="176mm" height="250mm" facing-pages="true"
+    bleed="3mm" language="$ID/Czech" font="Libertinus Serif" units="Millimeters" />
+
+  <!-- type area: the wide outside margin holds the marginal notes -->
+  <idc:margins top="20mm" bottom="24mm" inside="20mm" outside="45mm" gutter="5mm" />
+  <idc:baseline-grid start="10pt" increment="13pt" />
+
+  <!-- marginal notes of the source (TEI note[@place='margin']) -->
+  <idc:marginalia width="32mm" gap="5mm" first-baseline="7pt"
+    object-style="Marginálie" paragraph-style="Marginálie" />
+  <!-- page numbers of the 1687 print (TEI pb/@n) in the inside margin (20 mm) -->
+  <idc:marginalia id="strany" side="inside" width="12mm" gap="3mm" first-baseline="7pt"
+    object-style="Marginálie – vnitřní okraj" paragraph-style="Marginálie – strana předlohy" />
+
+  <!-- footnotes (TEI note: citations and their identification) -->
+  <idc:footnotes marker-style="Značka poznámky" number-style="Číslo poznámky" text-style="Poznámka pod čarou"
+    rule="true" rule-weight="0.5pt" rule-length="25mm" space-between="2pt" spacer="9pt" />
+
+  <!-- page estimation for sections without @pages; paragraph-chars ≈ half a line (the unfilled last
+       line): about 75 characters per line of text, about 42 per index column. chars-per-page 3150
+       (was 2800) fits the 00-19 TEI sample: 2800 left 14 empty pages in the text (2026-11-29). -->
+  <idc:pagination chars-per-page="3150" footnote-weight="0.6" paragraph-chars="40" reserve="0"
+    index-reference-chars="5" index-extra-pages="1" smart-reflow="true">
+    <!-- all chapters are one story: 2 spare pages at its end take what the estimate misses -->
+    <idc:override master="T" reserve="2" />
+    <idc:override master="R" chars-per-page="4500" paragraph-chars="20" />
+  </idc:pagination>
+
+  <!-- masters -->
+  <idc:masters>
+    <idc:master prefix="T" name="Text" columns="1">
+      <idc:header verso="Bohuslav Balbín: Miscellanea historica regni Bohemiae" recto="Decas II, Liber I"
+        top="10mm" height="5mm" style-verso="Živé záhlaví" style-recto="Živé záhlaví – pravá" />
+    </idc:master>
+    <idc:master prefix="R" name="Rejstříky" columns="2">
+      <idc:header verso="Bohuslav Balbín: Miscellanea historica regni Bohemiae" recto="Rejstříky"
+        top="10mm" height="5mm" style-verso="Živé záhlaví" style-recto="Živé záhlaví – pravá" />
+    </idc:master>
+    <idc:master prefix="O" name="Obsah" columns="1">
+      <idc:folio bottom="12mm" height="5mm" style="Folio dole" />
+    </idc:master>
+  </idc:masters>
+
+  <!-- table of contents: chapter headings -->
+  <idc:toc title="Obsah" title-style="Obsah – nadpis">
+    <idc:entry source="Kapitola" format="Obsah 1" />
+    <idc:entry source="Podkapitola" format="Obsah 2" />
+    <!-- the page mark of the 1687 print stays in the heading, not in the table of contents -->
+    <idc:exclude character-style="Značka strany předlohy" />
+  </idc:toc>
+
+  <!-- indexes: level-1 topics = categories (TEI persName[@type], placeName, orgName) -->
+  <idc:indexes heading-style="Rejstřík – nadpis" level1-style="Rejstřík 1" level2-style="Rejstřík 2"
+    collation="http://www.w3.org/2013/collation/UCA?lang=cs;fallback=yes">
+    <idc:index id="osoby" title="Rejstřík osob" />
+    <idc:index id="rody" title="Rejstřík šlechtických rodů" />
+    <idc:index id="mista" title="Rejstřík míst" />
+    <idc:index id="instituce" title="Rejstřík institucí" />
+  </idc:indexes>
+
+  <!-- styles -->
+  <idc:styles>
+    <idc:paragraph name="$ID/NormalParagraphStyle" PointSize="10.5" leading="13pt" FontStyle="Regular"
+      Hyphenation="true" Justification="LeftJustified" />
+
+    <!-- chapter heading (TEI div/head) -->
+    <idc:paragraph name="Kapitola" next="Text – první odstavec" PointSize="12.5" leading="16pt"
+      FontStyle="Bold" SpaceAfter="19.5pt" KeepWithNext="3" KeepAllLinesTogether="true"
+      Justification="LeftAlign" Hyphenation="false" StartParagraph="NextPage" />
+    <!-- heading of a nested division (TEI div/div/head): runs on in the text -->
+    <idc:paragraph name="Podkapitola" based-on="Kapitola" next="Text – první odstavec" PointSize="11.5"
+      leading="15pt" SpaceBefore="19.5pt" SpaceAfter="13pt" StartParagraph="Anywhere" />
+
+    <!-- body text (TEI p) -->
+    <idc:paragraph name="Text" FirstLineIndent="13pt" />
+    <idc:paragraph name="Text – první odstavec" based-on="Text" next="Text" FirstLineIndent="0" />
+    <!-- quotations, verses (TEI p without @rendition) -->
+    <idc:paragraph name="Text – citát" based-on="Text" next="Text" FirstLineIndent="0" LeftIndent="20pt"
+      RightIndent="20pt" SpaceBefore="6.5pt" SpaceAfter="6.5pt" Justification="LeftAlign" />
+
+    <idc:paragraph name="Marginálie" PointSize="8" leading="10pt" Justification="ToBindingSide" Hyphenation="false" />
+    <!-- page number of the 1687 print (TEI pb/@n) in a marginal frame -->
+    <idc:paragraph name="Marginálie – strana předlohy" based-on="Marginálie" Justification="AwayFromBindingSide" />
+    <idc:paragraph name="Poznámka pod čarou" PointSize="8" leading="10pt" LeftIndent="12pt" FirstLineIndent="-12pt" />
+    <!-- further paragraphs of a footnote (several citations in one note) -->
+    <idc:paragraph name="Poznámka – další odstavec" based-on="Poznámka pod čarou" FirstLineIndent="0" />
+
+    <idc:paragraph name="Živé záhlaví" PointSize="8.5" leading="10pt" Justification="LeftAlign" Hyphenation="false">
+      <idc:tab position="text-width" align="RightAlign" />
+    </idc:paragraph>
+    <idc:paragraph name="Živé záhlaví – pravá" based-on="Živé záhlaví" />
+    <idc:paragraph name="Folio dole" PointSize="8.5" leading="10pt" Justification="CenterAlign" />
+
+    <idc:paragraph name="Obsah – nadpis" based-on="Kapitola" next="Obsah 1" />
+    <idc:paragraph name="Obsah 1" SpaceBefore="6.5pt" LeftIndent="13pt" FirstLineIndent="-13pt"
+      Justification="LeftAlign" Hyphenation="false">
+      <idc:tab position="text-width" align="RightAlign" leader="." />
+    </idc:paragraph>
+    <idc:paragraph name="Obsah 2" based-on="Obsah 1" SpaceBefore="0" LeftIndent="26pt" />
+
+    <!-- each index starts at the top of a column (idc:pagination/@index-extra-pages) -->
+    <idc:paragraph name="Rejstřík – nadpis" PointSize="12" leading="15pt" FontStyle="Bold" SpaceAfter="13pt"
+      KeepWithNext="3" Justification="LeftAlign" Hyphenation="false" StartParagraph="NextColumn" />
+    <idc:paragraph name="Rejstřík 1" PointSize="9" leading="11pt" LeftIndent="10pt" FirstLineIndent="-10pt"
+      Justification="LeftAlign" />
+    <idc:paragraph name="Rejstřík 2" based-on="Rejstřík 1" LeftIndent="20pt" />
+
+    <idc:character name="Značka poznámky" />
+    <!-- footnote number at the start of the footnote text, superscript like the reference in the text -->
+    <idc:character name="Číslo poznámky" Position="Superscript" />
+    <idc:character name="Kurzíva" shortcut="i" FontStyle="Italic" />
+    <idc:character name="Tučně" shortcut="b" FontStyle="Bold" />
+    <idc:character name="Kapitálky" shortcut="sc" Capitalization="SmallCaps" />
+    <!-- page numbers of the 1687 print (TEI pb) inside a note, e.g. [25] -->
+    <idc:character name="Strana předlohy" PointSize="8" />
+    <!-- editorial highlights and comments of the working translation (optional, for proofs) -->
+    <idc:character name="Ke kontrole" Underline="true" />
+    <idc:character name="Rejstřík – strany" />
+    <!-- symbol of the index after a name in the text (balbin-to-content.xsl, parameter index-marks):
+         persons ○, noble families □, places △, institutions ◇ -->
+    <idc:character name="Rejstříková značka" Position="Superscript" FillColor="Color/Black" FillTint="50" />
+    <!-- page boundary of the 1687 print in the text (balbin-to-content.xsl, parameter line-break-mark) -->
+    <idc:character name="Značka strany předlohy" PointSize="12" Tracking="100" FillColor="Color/Black" FillTint="75" />
+  </idc:styles>
+</idc:template>

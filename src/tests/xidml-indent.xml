@@ -1,0 +1,57 @@
+<t:test xmlns:t="http://xproc.org/ns/testsuite/3.0" expected="pass">
+
+<t:info>
+  <t:title>xidml:create-template – indented parts (option indent)</t:title>
+  <t:revision-history>
+    <t:revision>
+      <t:date>2026-11-29</t:date>
+      <t:author>
+        <t:name>Boris Lehečka</t:name>
+      </t:author>
+      <t:description xmlns="http://www.w3.org/1999/xhtml">
+        <p>Initial version.</p>
+      </t:description>
+    </t:revision>
+  </t:revision-history>
+</t:info>
+
+<t:description xmlns="http://www.w3.org/1999/xhtml">
+  <p>Creates the template from <code>config/edice-B5.xml</code> with <code>indent</code> on and reads a
+    master story and <code>designmap.xml</code> back from the zip as text: the parts are indented, but no
+    whitespace gets into <code>Content</code> (the page number <code>&lt;?ACE 18?&gt;</code> of the
+    folio stays the only content).</p>
+</t:description>
+
+<t:pipeline>
+  <p:declare-step xmlns:p="http://www.w3.org/ns/xproc"
+    xmlns:xidml="https://www.daliboris.cz/ns/xproc/idml" version="3.0">
+    <p:import href="../xproc/idml-library.xpl" />
+    <p:output port="result" />
+    <xidml:create-template indent="true">
+      <p:with-input href="../config/edice-B5.xml" />
+    </xidml:create-template>
+    <!-- the zip from p:archive has no base URI (err:XC0120 without relative-to) -->
+    <p:unarchive format="zip" relative-to="{static-base-uri()}" include-filter="^(designmap\.xml|Stories/.*folio.*\.xml)$"
+      override-content-types="[['\.xml$', 'text/plain']]" />
+    <!-- each text document in its own element: adjacent text nodes would merge -->
+    <p:for-each>
+      <p:wrap-sequence wrapper="part" />
+    </p:for-each>
+    <p:wrap-sequence wrapper="parts" />
+  </p:declare-step>
+</t:pipeline>
+
+<t:schematron>
+  <s:schema xmlns:s="http://purl.oclc.org/dsdl/schematron" queryBinding="xslt2">
+     <s:pattern>
+       <s:rule context="/parts">
+         <s:let name="texts" value="string-join(part, '&#10;=====&#10;')"/>
+         <s:assert test="count(part) ge 2">Expected designmap.xml and a folio story (<s:value-of select="count(part)"/> parts).</s:assert>
+         <s:assert test="every $p in part satisfies matches($p, '&#10;\s+&lt;')">A part is not indented.</s:assert>
+         <s:assert test="contains($texts, '&lt;Content&gt;&lt;?ACE 18?&gt;&lt;/Content&gt;')">The folio page number should be the only content of its Content element.</s:assert>
+         <s:assert test="not(matches($texts, '&lt;Content&gt;\s'))">Whitespace got into a Content element.</s:assert>
+       </s:rule>
+     </s:pattern>
+  </s:schema>
+</t:schematron>
+</t:test>

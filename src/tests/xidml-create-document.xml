@@ -1,0 +1,110 @@
+<t:test xmlns:t="http://xproc.org/ns/testsuite/3.0" expected="pass">
+
+<t:info>
+  <t:title>xidml:convert-content + xidml:create-parts – TEI of Balbín's Miscellanea typeset into IDML</t:title>
+  <t:revision-history>
+    <t:revision>
+      <t:date>2026-11-28</t:date>
+      <t:author>
+        <t:name>Boris Lehečka</t:name>
+      </t:author>
+      <t:description xmlns="http://www.w3.org/1999/xhtml">
+        <p>Initial version.</p>
+      </t:description>
+    </t:revision>
+    <t:revision>
+      <t:date>2026-11-28</t:date>
+      <t:author>
+        <t:name>Boris Lehečka</t:name>
+      </t:author>
+      <t:description xmlns="http://www.w3.org/1999/xhtml">
+        <p>Checks the anchoring of marginal notes (they were placed in the inside margin, then reached into
+          the text).</p>
+        <p>Checks that the index symbols (parameter <code>index-marks</code>) are off by default.</p>
+        <p>Page numbers of the 1687 print (TEI <code>pb</code>) are in marginal frames, not in the text.</p>
+        <p>The footnote number in the footnote text has the character style <code>Číslo poznámky</code>.</p>
+        <p>Page numbers of the 1687 print are in the inside margin, with a mark in the text.</p>
+      </t:description>
+    </t:revision>
+    <t:revision>
+      <t:date>2026-11-29</t:date>
+      <t:author>
+        <t:name>Boris Lehečka</t:name>
+      </t:author>
+      <t:description xmlns="http://www.w3.org/1999/xhtml">
+        <p>The page mark at the start of the heading of chapter VIII stays in the heading, but the table
+          of contents leaves it out (<code>idc:toc/idc:exclude</code>).</p>
+        <p>Both chapters are one text section and story (<code>chapter-start="continue"</code>), the chapter
+          heading starts a new page; the page estimate counts each chapter apart, so the table of contents
+          gives the second chapter a later page than the first. The first heading of the story has
+          <code>StartParagraph="Anywhere"</code>: a page break at the very start of a story leaves an empty
+          page in DesignCraft.</p>
+      </t:description>
+    </t:revision>
+  </t:revision-history>
+</t:info>
+
+<t:description xmlns="http://www.w3.org/1999/xhtml">
+  <p>Converts the TEI sample (chapters VIII–X) with <code>xslt/tei/balbin-to-content.xsl</code> and builds
+    the IDML parts with <code>config/balbin-B5.xml</code>. Checks that every footnote, marginal note and
+    index marker of the TEI is in the stories, that all applied styles are defined, that the page count
+    was estimated (the sections have no <code>@pages</code>) and that smart text reflow is on.</p>
+</t:description>
+
+<t:pipeline>
+  <p:declare-step xmlns:p="http://www.w3.org/ns/xproc"
+    xmlns:xidml="https://www.daliboris.cz/ns/xproc/idml" version="3.0">
+    <p:import href="../xproc/idml-library.xpl" />
+    <p:output port="result" />
+    <xidml:convert-content name="content">
+      <p:with-input href="../content/tei-balbin/local.miscellanea-decas-ii-liber-i-08-09.xml" />
+    </xidml:convert-content>
+    <xidml:prepare-input>
+      <p:with-input href="../config/balbin-B5.xml" />
+      <p:with-input port="content" pipe="result@content" />
+    </xidml:prepare-input>
+    <xidml:create-parts />
+  </p:declare-step>
+</t:pipeline>
+
+<t:schematron>
+  <s:schema xmlns:s="http://purl.oclc.org/dsdl/schematron" queryBinding="xslt2">
+     <s:ns prefix="xidml" uri="https://www.daliboris.cz/ns/xproc/idml"/>
+     <s:ns prefix="idPkg" uri="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging"/>
+     <s:ns prefix="xs" uri="http://www.w3.org/2001/XMLSchema"/>
+     <s:pattern>
+       <s:rule context="/xidml:package">
+         <s:let name="stories" value="xidml:part[starts-with(@name, 'Stories/')]"/>
+         <s:assert test="count($stories//Footnote) = 104">Expected 104 footnotes (TEI note outside app and margin).</s:assert>
+         <s:assert test="every $n in $stories//Footnote/ParagraphStyleRange[1]/CharacterStyleRange[1] satisfies
+           ($n/@AppliedCharacterStyle = 'CharacterStyle/Číslo poznámky' and $n/Content/processing-instruction('ACE') = '4' and not(normalize-space($n/Content)))">The footnote number at the start of a footnote must be alone in the character style Číslo poznámky (idc:footnotes/@number-style).</s:assert>
+         <s:assert test="count($stories//Footnote[count(ParagraphStyleRange) gt 1]) gt 0">Footnotes with several citations should have several paragraphs.</s:assert>
+         <s:assert test="count($stories//Story//TextFrame) = 83">Expected 83 anchored marginal frames: 66 notes (TEI note[@place='margin']) and 17 page numbers of the 1687 print (TEI pb).</s:assert>
+         <s:assert test="count($stories//ParagraphStyleRange[ends-with(@AppliedParagraphStyle, '/Marginálie – strana předlohy')]) = 17">The 17 page numbers (TEI pb/@n) belong in marginal frames.</s:assert>
+         <s:assert test="not($stories//CharacterStyleRange[ends-with(@AppliedCharacterStyle, '/Strana předlohy')])">Page numbers of the 1687 print must not be in the text.</s:assert>
+         <s:assert test="count($stories//PageReference) = 636">Expected 636 index markers (persName, placeName, orgName).</s:assert>
+         <s:assert test="count($stories[starts-with(@name, 'Stories/Story_uStSec')]) = 3">Expected 3 sections: table of contents, the text (both chapters), indexes.</s:assert>
+         <s:let name="toc-pages" value="$stories[@name = 'Stories/Story_uStSec1.xml']//ParagraphStyleRange[ends-with(@AppliedParagraphStyle, '/Obsah 1')]/(CharacterStyleRange[Content])[last()]/number(Content)"/>
+         <s:let name="headings" value="$stories[@name = 'Stories/Story_uStSec2.xml']//Story/ParagraphStyleRange[ends-with(@AppliedParagraphStyle, '/Kapitola')]"/>
+         <s:assert test="$headings[1]/@StartParagraph = 'Anywhere' and $headings[1] is ($stories[@name = 'Stories/Story_uStSec2.xml']//Story/ParagraphStyleRange)[1]">The heading at the start of the text story should not break the page (the section starts on a new page anyway).</s:assert>
+         <s:assert test="count($headings) ge 2 and empty($headings[position() gt 1]/@StartParagraph)">The further chapter headings should keep the page break of their style.</s:assert>
+         <s:assert test="count($toc-pages) ge 2 and $toc-pages[2] gt $toc-pages[1]">The second chapter should start on a later page than the first (<s:value-of select="string-join($toc-pages ! string(), ', ')"/>).</s:assert>
+         <s:assert test="every $s in distinct-values(.//@AppliedParagraphStyle) satisfies $s = .//ParagraphStyle/@Self">An applied paragraph style is not defined.</s:assert>
+         <s:assert test="every $s in distinct-values(.//@AppliedCharacterStyle) satisfies $s = .//CharacterStyle/@Self">An applied character style is not defined.</s:assert>
+         <s:assert test="xs:integer(@pages) ge 20">The estimated page count (<s:value-of select="@pages"/>) is too low for chapters VIII–X.</s:assert>
+         <s:assert test="xidml:part[@name = 'Resources/Preferences.xml']//TextPreference/@SmartTextReflow = 'true'">Smart text reflow is not on.</s:assert>
+         <s:assert test="count(xidml:part[@name = 'designmap.xml']//Topic) gt 400">Index topics are missing.</s:assert>
+         <s:assert test="not($stories//CharacterStyleRange[ends-with(@AppliedCharacterStyle, '/Rejstříková značka')])">Index symbols are off by default (parameter index-marks).</s:assert>
+         <s:assert test="every $a in .//TextFrame[@AppliedObjectStyle = 'ObjectStyle/Marginálie']/AnchoredObjectSetting satisfies ($a/@SpineRelative = 'true' and $a/@AnchorPoint = 'TopRightAnchor'
+           and $a/@HorizontalAlignment = 'LeftAlign' and number($a/@AnchorXoffset) gt 0)">Marginal notes must be anchored for the verso page (InDesign mirrors spine-relative settings on the recto) with a positive offset (away from the aligned margin), else they land in the inside margin or in the text.</s:assert>
+         <s:assert test="count(.//TextFrame[@AppliedObjectStyle = 'ObjectStyle/Marginálie – vnitřní okraj']) = 17
+           and (every $a in .//TextFrame[@AppliedObjectStyle = 'ObjectStyle/Marginálie – vnitřní okraj']/AnchoredObjectSetting satisfies ($a/@SpineRelative = 'true'
+           and $a/@AnchorPoint = 'TopLeftAnchor' and $a/@HorizontalAlignment = 'RightAlign' and number($a/@AnchorXoffset) gt 0))">The 17 page numbers of the 1687 print must be in frames anchored in the inside margin.</s:assert>
+         <s:assert test="count($stories//CharacterStyleRange[ends-with(@AppliedCharacterStyle, '/Značka strany předlohy')]) = 17">Each page break of the 1687 print leaves a mark in the text.</s:assert>
+         <s:assert test="$stories//ParagraphStyleRange[ends-with(@AppliedParagraphStyle, '/Kapitola')]//CharacterStyleRange[ends-with(@AppliedCharacterStyle, '/Značka strany předlohy')]">The page mark at the start of the heading of chapter VIII should stay in the heading.</s:assert>
+         <s:assert test="$stories//ParagraphStyleRange[ends-with(@AppliedParagraphStyle, '/Obsah 1')] and not($stories//ParagraphStyleRange[ends-with(@AppliedParagraphStyle, '/Obsah 1')]//Content[contains(., '‖')])">The table of contents should leave out the page mark of the headings.</s:assert>
+       </s:rule>
+     </s:pattern>
+  </s:schema>
+</t:schematron>
+</t:test>

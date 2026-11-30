@@ -1,0 +1,54 @@
+<t:test xmlns:t="http://xproc.org/ns/testsuite/3.0" expected="pass">
+
+<t:info>
+  <t:title>xidml:convert-content – symbols of the indexes after names (parameter index-marks)</t:title>
+  <t:revision-history>
+    <t:revision>
+      <t:date>2026-11-28</t:date>
+      <t:author>
+        <t:name>Boris Lehečka</t:name>
+      </t:author>
+      <t:description xmlns="http://www.w3.org/1999/xhtml">
+        <p>Initial version.</p>
+      </t:description>
+    </t:revision>
+  </t:revision-history>
+</t:info>
+
+<t:description xmlns="http://www.w3.org/1999/xhtml">
+  <p>Converts the TEI sample with <code>index-marks</code> on. Every index marker gets the symbol of its
+    index (persons ○, noble families □, places △, institutions ◇) in the character style
+    <code>Rejstříková značka</code> right after the last word of the name: a space at the end of a name
+    (<code>xml:space="preserve"</code>) follows the symbol.</p>
+</t:description>
+
+<t:pipeline>
+  <p:declare-step xmlns:p="http://www.w3.org/ns/xproc"
+    xmlns:xidml="https://www.daliboris.cz/ns/xproc/idml"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema" version="3.0">
+    <p:import href="../xproc/idml-library.xpl" />
+    <p:output port="result" />
+    <xidml:convert-content>
+      <p:with-input href="../content/tei-balbin/local.miscellanea-decas-ii-liber-i-08-09.xml" />
+      <p:with-option name="parameters" select="map { xs:QName('index-marks') : true() }" />
+    </xidml:convert-content>
+  </p:declare-step>
+</t:pipeline>
+
+<t:schematron>
+  <s:schema xmlns:s="http://purl.oclc.org/dsdl/schematron" queryBinding="xslt2">
+     <s:ns prefix="ict" uri="https://www.daliboris.cz/ns/idml/content"/>
+     <s:pattern>
+       <s:rule context="/ict:content">
+         <s:let name="marks" value=".//ict:c[@style = 'Rejstříková značka']"/>
+         <s:assert test="count($marks) = 636">Expected 636 symbols, one per index marker (<s:value-of select="count($marks)"/>).</s:assert>
+         <s:assert test="count($marks[. = '&#x25CB;']) = count(.//ict:idx[@index = 'osoby'])
+           and count($marks[. = '&#x25A1;']) = count(.//ict:idx[@index = 'rody'])
+           and count($marks[. = '&#x25B3;']) = count(.//ict:idx[@index = 'mista'])
+           and count($marks[. = '&#x25C7;']) = count(.//ict:idx[@index = 'instituce'])">The symbols do not match the indexes.</s:assert>
+         <s:assert test="every $m in $marks satisfies not(matches(string($m/preceding::text()[1]), '\s$'))">A symbol follows whitespace instead of the last word of the name.</s:assert>
+       </s:rule>
+     </s:pattern>
+  </s:schema>
+</t:schematron>
+</t:test>

@@ -1,0 +1,11 @@
+# Local TEI samples of the Miscellanea (test data): kept out of the remote repository.
+# The default source of xproc/create-idml-document.xpl and the TEI tests in src/tests/ read them.
+src/content/tei-balbin/
+
+# Local results
+src/result/
+
+local.*
+
+# Local notes for Claude Code (loaded automatically, kept out of the repository)
+CLAUDE.local*.md

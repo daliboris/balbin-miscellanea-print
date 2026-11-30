@@ -1,0 +1,41 @@
+<t:test xmlns:t="http://xproc.org/ns/testsuite/3.0" expected="fail" code="err:XC0054">
+
+<t:info>
+  <t:title>xidml:prepare-input – neplatný obsah</t:title>
+  <t:revision-history>
+    <t:revision>
+      <t:date>2026-11-25</t:date>
+      <t:author>
+        <t:name>Boris Lehečka</t:name>
+      </t:author>
+      <t:description xmlns="http://www.w3.org/1999/xhtml">
+        <p>Úvodní verze testu.</p>
+      </t:description>
+    </t:revision>
+  </t:revision-history>
+</t:info>
+
+<t:description xmlns="http://www.w3.org/1999/xhtml">
+  <p>Obsah odkazuje na neexistující vzorovou stranu, styl a rejstřík; validace Schematronem musí selhat.</p>
+</t:description>
+
+<t:pipeline>
+  <p:declare-step xmlns:p="http://www.w3.org/ns/xproc"
+    xmlns:xidml="https://www.daliboris.cz/ns/xproc/idml" version="3.0">
+    <p:import href="../xproc/idml-library.xpl" />
+    <p:output port="result" />
+    <xidml:prepare-input>
+      <p:with-input port="source" href="../config/edice-B5.xml" />
+      <p:with-input port="content">
+        <p:inline>
+          <ict:content xmlns:ict="https://www.daliboris.cz/ns/idml/content">
+            <ict:section master="X" pages="1">
+              <ict:p style="Neexistuje">Text <ict:idx index="hrady" entry="Pernštejn" /></ict:p>
+            </ict:section>
+          </ict:content>
+        </p:inline>
+      </p:with-input>
+    </xidml:prepare-input>
+  </p:declare-step>
+</t:pipeline>
+</t:test>

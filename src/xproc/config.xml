@@ -1,0 +1,89 @@
+<!-- This is just a demo on how to do it -->
+<morgana-config xmlns="http://www.xml-project.com/morganaxproc">
+ <!-- Relative paths are resolved by uri of this file -->
+ 
+ <path_to_iso_skeleton_schematron_1>file:///D:/Programy/Xml/ISO-Schematron/xslt1/</path_to_iso_skeleton_schematron_1>
+ <path_to_iso_skeleton_schematron_2>file:///D:/Programy/Xml/ISO-Schematron/xslt2/</path_to_iso_skeleton_schematron_2>
+ 
+ <path_to_SchXSLT_1>file:///D:/Programy/Xml/Schematron/latest/xslt/1.0</path_to_SchXSLT_1>
+ <path_to_SchXSLT_2>file:///D:/Programy/Xml/Schematron/latest/xslt/2.0</path_to_SchXSLT_2>
+ 
+ <path_to_SchXSLT2_transpiler>file:///D:/Programy/Xml/schxslt2/transpile.xsl</path_to_SchXSLT2_transpiler>
+ 
+ <!-- possible values: 
+		see https://www.xml-project.com/manual/ch02.html#configuration_s1_1_s2_5
+		schxslt (default)
+		schxslt2 
+		skeleton 
+	-->
+ <schematron-connector>schxslt2</schematron-connector>
+ 
+ <!--	The allowed values and the consequences for source validation depend on the used XSLT processor. 
+		For none validating XSLT processors, the key and its associated value is ignored.
+		Values for Saxon (see https://www.saxonica.com/html/documentation10/javadoc/net/sf/saxon/s9api/ValidationMode.html)
+		DEFAULT
+		LAX (default)
+		PRESERVE
+		STRICT
+		STRIP
+	-->
+ <XSLTValidationMode>STRICT</XSLTValidationMode>
+ 
+ 
+ <!-- possible values: 
+		see https://www.xml-project.com/manual/ch02.html#configuration_s1_1_s2_2
+		
+		saxon99
+		Saxon10   (default for < 1.8.10)
+		Saxon11 
+		Saxon12 
+		Saxon12-3  (default for >= 1.8.10)
+		Saxon13
+		jaxp
+	-->
+ <xslt-connector>saxon13</xslt-connector>
+ 
+ <!-- possible values: 
+		see https://www.xml-project.com/manual/ch02.html#configuration_s1_1_s2_3
+		
+		saxon99
+		Saxon10 (default for < 1.8.10) 
+		Saxon11 
+		Saxon12 
+		Saxon12-3 (default for >= 1.8.10)
+		Saxon13
+	-->
+ <xquery-connector>saxon13</xquery-connector>
+ 
+ <!-- possible values: 
+		see https://www.xml-project.com/manual/ch02.html#configuration_s1_1_s2_7
+		
+		com.xml_project.morganaxproc3.ninemlConnector.NineMLConnector
+		com.xml_project.morganaxproc3.markupblitzConnector.MarkupBlitzConnector
+	--> 
+ 
+ <ixml-connector>com.xml_project.morganaxproc3.ninemlConnector.NineMLConnector</ixml-connector>
+ 
+ <!--
+	For Saxon-EE
+	<xslt-config>saxon-config.xml</xslt-config>
+	-->
+ <!--
+		For MorganaXProc-IIIee (the Extended Edition)
+	<fo-connector>com.xml_project.morganaxproc3.fop2x.ApacheFOP2xConnector</fo-connector>
+	<fo-connector>com.xml_project.fosupport.AHFormatterV65.AHF65Connector</fo-connector>
+	-->
+ 
+ <!--
+		For custom mapping between extenstion and media type	
+	<mediatype-mapping>
+		<map file-extension="123" media-type="application/xml" />
+	</mediatype-mapping>
+	-->
+ 
+ <mediatype-mapping>
+  <map file-extension="rels" media-type="application/xml" />
+  <map file-extension="ixml" media-type="text/plain" />
+ </mediatype-mapping>
+ 
+</morgana-config>

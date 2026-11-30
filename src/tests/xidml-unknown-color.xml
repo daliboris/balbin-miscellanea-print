@@ -1,0 +1,59 @@
+<t:test xmlns:t="http://xproc.org/ns/testsuite/3.0" expected="fail" code="err:XC0054">
+
+<t:info>
+  <t:title>xidml:prepare-input – a style refers to an unknown colour</t:title>
+  <t:revision-history>
+    <t:revision>
+      <t:date>2026-11-29</t:date>
+      <t:author>
+        <t:name>Boris Lehečka</t:name>
+      </t:author>
+      <t:description xmlns="http://www.w3.org/1999/xhtml">
+        <p>Initial version.</p>
+      </t:description>
+    </t:revision>
+  </t:revision-history>
+</t:info>
+
+<t:description xmlns="http://www.w3.org/1999/xhtml">
+  <p>The configuration defines the colour <code>Marginálie</code>, but a style refers to
+    <code>Color/Neexistuje</code>; the Schematron validation must fail.</p>
+</t:description>
+
+<t:pipeline>
+  <p:declare-step xmlns:p="http://www.w3.org/ns/xproc"
+    xmlns:xidml="https://www.daliboris.cz/ns/xproc/idml" version="3.0">
+    <p:import href="../xproc/idml-library.xpl" />
+    <p:output port="result" />
+    <xidml:prepare-input>
+      <p:with-input port="source">
+        <p:inline>
+          <idc:template xmlns:idc="https://www.daliboris.cz/ns/idml/config" name="Barvy">
+            <idc:document width="156mm" height="232mm" />
+            <idc:margins top="13.5mm" bottom="23mm" inside="23.5mm" outside="33.5mm" />
+            <idc:colors>
+              <idc:color name="Marginálie" cmyk="0 44 94 33" />
+            </idc:colors>
+            <idc:masters>
+              <idc:master prefix="T" name="Text" />
+            </idc:masters>
+            <idc:styles>
+              <idc:paragraph name="Text" FillColor="Color/Marginálie" />
+              <idc:paragraph name="Chyba" FillColor="Color/Neexistuje" />
+            </idc:styles>
+          </idc:template>
+        </p:inline>
+      </p:with-input>
+      <p:with-input port="content">
+        <p:inline>
+          <ict:content xmlns:ict="https://www.daliboris.cz/ns/idml/content">
+            <ict:section master="T" pages="1">
+              <ict:p style="Text">Text</ict:p>
+            </ict:section>
+          </ict:content>
+        </p:inline>
+      </p:with-input>
+    </xidml:prepare-input>
+  </p:declare-step>
+</t:pipeline>
+</t:test>

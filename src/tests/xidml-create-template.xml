@@ -1,0 +1,53 @@
+<t:test xmlns:t="http://xproc.org/ns/testsuite/3.0" expected="pass">
+
+<t:info>
+  <t:title>xidml:create-template – struktura balíčku IDML</t:title>
+  <t:revision-history>
+    <t:revision>
+      <t:date>2026-11-25</t:date>
+      <t:author>
+        <t:name>Boris Lehečka</t:name>
+      </t:author>
+      <t:description xmlns="http://www.w3.org/1999/xhtml">
+        <p>Úvodní verze testu.</p>
+      </t:description>
+    </t:revision>
+  </t:revision-history>
+</t:info>
+
+<t:description xmlns="http://www.w3.org/1999/xhtml">
+  <p>Z ukázkové konfigurace vytvoří IDML a ověří manifest archivu: <code>mimetype</code> je první
+    a nekomprimovaný, archiv obsahuje designmap, zdroje, 4 vzorové dvojstrany a příběhy.</p>
+</t:description>
+
+<t:pipeline>
+  <p:declare-step xmlns:p="http://www.w3.org/ns/xproc"
+    xmlns:xidml="https://www.daliboris.cz/ns/xproc/idml" version="3.0">
+    <p:import href="../xproc/idml-library.xpl" />
+    <p:output port="result" />
+    <xidml:create-template>
+      <p:with-input port="source" href="../config/edice-B5.xml" />
+    </xidml:create-template>
+    <!-- The zip from p:archive has no base URI. -->
+    <p:archive-manifest relative-to="{static-base-uri()}" />
+  </p:declare-step>
+</t:pipeline>
+
+<t:schematron>
+  <s:schema xmlns:s="http://purl.oclc.org/dsdl/schematron" queryBinding="xslt2">
+     <s:ns prefix="c" uri="http://www.w3.org/ns/xproc-step"/>
+     <s:pattern>
+       <s:rule context="/*">
+         <s:assert test="self::c:archive">Výsledkem není manifest c:archive.</s:assert>
+         <s:assert test="c:entry[1]/@name = 'mimetype'">První položka archivu není mimetype.</s:assert>
+         <s:assert test="c:entry[1]/@method = 'none'">Soubor mimetype je komprimovaný.</s:assert>
+         <s:assert test="c:entry[@name = 'designmap.xml']">Chybí designmap.xml.</s:assert>
+         <s:assert test="c:entry[@name = 'META-INF/container.xml']">Chybí META-INF/container.xml.</s:assert>
+         <s:assert test="every $r in ('Graphic', 'Fonts', 'Styles', 'Preferences') satisfies c:entry[@name = 'Resources/' || $r || '.xml']">Chybí některý ze zdrojů (Resources/*.xml).</s:assert>
+         <s:assert test="count(c:entry[starts-with(@name, 'MasterSpreads/')]) = 4">Očekávány 4 vzorové dvojstrany.</s:assert>
+         <s:assert test="count(c:entry[starts-with(@name, 'Stories/')]) gt 4">Chybí příběhy (Stories).</s:assert>
+       </s:rule>
+     </s:pattern>
+  </s:schema>
+</t:schematron>
+</t:test>
