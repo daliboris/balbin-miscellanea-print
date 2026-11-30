@@ -29,6 +29,9 @@
 .PARAMETER Indent
   Indent the stored XML (the parts of the IDML, or the stories); default: no indentation.
 
+.PARAMETER NonBreakingSpaces
+  Put a no-break space after the one-letter words a, i, k, o, s, u, v, z in Czech text.
+
 .PARAMETER Parameters
   XSLT parameters as a hashtable name -> XPath expression, e.g.
   @{ 'index-marks' = 'true()'; 'index-mark-position' = "'before'" } (strings in quotes, booleans as true()/false()).
@@ -64,6 +67,7 @@ param(
   [string] $Output,
   [ValidateSet('idml', 'stories')][string] $Format = 'idml',
   [switch] $Indent,
+  [switch] $NonBreakingSpaces,
   [hashtable] $Parameters,
   [ValidateSet('morgana', 'calabash')][string] $Processor = 'morgana',
   [string] $DebugPath,
@@ -106,6 +110,7 @@ if ($DebugPath) { $options['debug-path'] = ConvertTo-FileUri $DebugPath }
 $xpathOptions = [ordered]@{}
 if ($NoValidate) { $xpathOptions['validate'] = 'false()' }
 if ($Indent) { $xpathOptions['indent'] = 'true()' }
+if ($NonBreakingSpaces) { $xpathOptions['nonbreaking-spaces'] = 'true()' }
 if ($Parameters -and $Parameters.Count) {
   $entries = foreach ($name in $Parameters.Keys) { "xs:QName('$name'):($($Parameters[$name]))" }
   $xpathOptions['parameters'] = 'map{' + ($entries -join ',') + '}'

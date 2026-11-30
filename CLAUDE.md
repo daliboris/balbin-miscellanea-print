@@ -43,7 +43,11 @@ xmlcalabash xproc/create-idml-template.xpl output-path=../result/kniha.idml
   there — the fastest way to inspect what the XSLT produced), `base-uri`, `indent` (indent the XML
   parts of the IDML, default `false()`; `Content` is never indented, see `docs/gotchas.md`); TEI
   pipeline also `format` (`idml` default | `stories` = only the `Story` elements of the text in
-  `xidml:stories`, stored as XML; the result port is then `c:result` with the URI).
+  `xidml:stories`, stored as XML; the result port is then `c:result` with the URI) and
+  `nonbreaking-spaces` (default `false()`; the same no-break spaces as `add-nonbreaking-spaces.xpl`,
+  applied to the `xidml:package` after `create-parts`, so `xidml-package.xml` is stored without them;
+  also an option of `xidml:create-template`, `xidml:create-document`, `xidml:create-stories`; script
+  switch `-NonBreakingSpaces` / `-N`).
 - Content comes from the `content` port, or else from `idc:template/@content` (relative to the config).
 - `xproc/config.xml` is a Morgana config (Saxon13 connectors, schxslt2 for Schematron, `.rels` mapped
   to XML). Pass it as the first argument (`-config=xproc/config.xml`) if the global Morgana config

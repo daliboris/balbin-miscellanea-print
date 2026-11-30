@@ -1,0 +1,67 @@
+<t:test xmlns:t="http://xproc.org/ns/testsuite/3.0" expected="pass">
+
+<t:info>
+  <t:title>xidml:create-template – option nonbreaking-spaces</t:title>
+  <t:revision-history>
+    <t:revision>
+      <t:date>2026-11-29</t:date>
+      <t:author>
+        <t:name>Boris Lehečka</t:name>
+      </t:author>
+      <t:description xmlns="http://www.w3.org/1999/xhtml">
+        <p>Initial version.</p>
+      </t:description>
+    </t:revision>
+  </t:revision-history>
+</t:info>
+
+<t:description xmlns="http://www.w3.org/1999/xhtml">
+  <p>Creates the template from <code>config/edice-B5.xml</code> (with its sample content, which is Czech by the
+    document language) twice, with and without <code>nonbreaking-spaces</code>, and reads the stories back. With
+    the option no ordinary space follows a one-letter word (a, i, k, o, s, u, v, z) in any <code>Content</code>,
+    and apart from U+00A0 the text is the same as without it.</p>
+</t:description>
+
+<t:pipeline>
+  <p:declare-step xmlns:p="http://www.w3.org/ns/xproc"
+    xmlns:xidml="https://www.daliboris.cz/ns/xproc/idml" version="3.0">
+    <p:import href="../xproc/idml-library.xpl" />
+    <p:output port="result" />
+
+    <xidml:create-template name="plain">
+      <p:with-input href="../config/edice-B5.xml" />
+    </xidml:create-template>
+    <xidml:read-idml name="plain-parts" />
+
+    <xidml:create-template nonbreaking-spaces="true">
+      <p:with-input href="../config/edice-B5.xml" />
+    </xidml:create-template>
+    <xidml:read-idml name="nbsp-parts" />
+
+    <p:wrap-sequence wrapper="result">
+      <p:with-input>
+        <p:pipe step="plain-parts" port="result" />
+        <p:pipe step="nbsp-parts" port="result" />
+      </p:with-input>
+    </p:wrap-sequence>
+  </p:declare-step>
+</t:pipeline>
+
+<t:schematron>
+  <s:schema xmlns:s="http://purl.oclc.org/dsdl/schematron" queryBinding="xslt2">
+     <s:ns prefix="xidml" uri="https://www.daliboris.cz/ns/xproc/idml"/>
+     <s:pattern>
+       <s:rule context="/result">
+         <s:let name="plain" value="xidml:idml[1]/xidml:part[starts-with(@name, 'Stories/')]//Content ! string()"/>
+         <s:let name="nbsp" value="xidml:idml[2]/xidml:part[starts-with(@name, 'Stories/')]//Content ! string()"/>
+         <s:let name="one-letter" value="'(^|[^\p{L}\p{M}\p{N}])[aikosuvzAIKOSUVZ] '"/>
+         <s:assert test="count(xidml:idml) = 2">Expected two IDML documents.</s:assert>
+         <s:assert test="some $c in $plain satisfies matches($c, $one-letter)">The sample content should contain a one-letter word followed by a space.</s:assert>
+         <s:assert test="not(some $c in $nbsp satisfies matches($c, $one-letter))">An ordinary space after a one-letter word is left: <s:value-of select="$nbsp[matches(., $one-letter)][1]"/></s:assert>
+         <s:assert test="replace(string-join($plain, '|'), '&#xA0;', ' ') = replace(string-join($nbsp, '|'), '&#xA0;', ' ')">Something besides the spaces changed.</s:assert>
+         <s:assert test="string-join($plain, '|') != string-join($nbsp, '|')">The option changed nothing.</s:assert>
+       </s:rule>
+     </s:pattern>
+  </s:schema>
+</t:schematron>
+</t:test>

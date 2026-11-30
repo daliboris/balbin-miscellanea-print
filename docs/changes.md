@@ -348,3 +348,19 @@
   `result/balbin-miscellanea.idml` it adds 431 no-break spaces, the same in Morgana 1.9 and Calabash
   3.1.0; nothing but U+0020 → U+00A0 inside `Content` changes, and the other entries of the zip are
   byte-identical, in the same order. The new test passes in both processors.
+
+## 2026-11-29 – Option `nonbreaking-spaces` when typesetting
+
+- **Request:** an option that adds the no-break spaces after one-letter words right when typesetting.
+- **What:** option `nonbreaking-spaces` (`xs:boolean`, default `false()`) on `xidml:create-template`,
+  `xidml:create-document`, `xidml:create-stories` (`src/xproc/idml-library.xpl`) and
+  `src/xproc/create-idml-document.xpl`; switch `-NonBreakingSpaces` (`convert-tei-to-idml.ps1`) / `-N`,
+  `--nbsp` (`convert-tei-to-idml.sh`); new test `src/tests/xidml-create-template-nbsp.xml`; `src/README.md`.
+  With the option, `xslt/idml-nonbreaking-spaces.xsl` runs on the `xidml:package` between `create-parts`
+  and `package-parts` (or the selection of the stories).
+- **Why:** no extra pass over the zip. The stylesheet takes any root with `xidml:part` children, so it
+  works on the package as well. On the TEI sample 08-09 the IDML typeset with the option has the same
+  stories as the IDML typeset without it and then passed through `add-nonbreaking-spaces.xpl` (431
+  no-break spaces), in Morgana 1.9 and Calabash 3.1.0; the other parts do not change, and the stories of
+  `format=stories` equal those of the IDML. The new test, `xidml-nonbreaking-spaces.xml` and
+  `xidml-create-template.xml` pass in both processors.

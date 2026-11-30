@@ -12,6 +12,7 @@
 #   -f, --format X      idml (default): the whole IDML; stories: only the IDML Story elements of the
 #                       text, wrapped in xidml:stories (XML)
 #   -I, --indent        indent the stored XML (default: no indentation)
+#   -N, --nbsp          no-break space after the one-letter words a, i, k, o, s, u, v, z in Czech text
 #   -p, --param N=EXPR  XSLT parameter, EXPR is XPath ("index-mark-position='before'", index-marks='true()'); repeatable
 #   -P, --processor X   morgana (default) or calabash
 #   -d, --debug-path D  directory for the intermediate documents
@@ -32,6 +33,7 @@ validate="true"
 manifest="false"
 format="idml"
 indent="false"
+nbsp="false"
 params=()
 positional=()
 
@@ -47,6 +49,7 @@ while [ $# -gt 0 ]; do
     -m|--manifest) manifest="true"; shift ;;
     -f|--format) format="$2"; shift 2 ;;
     -I|--indent) indent="true"; shift ;;
+    -N|--nbsp) nbsp="true"; shift ;;
     -h|--help) usage; exit 0 ;;
     -*) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
     *) positional+=("$1"); shift ;;
@@ -88,6 +91,7 @@ options=("template=$(file_uri "$template")" "output-path=$(file_uri "$output")" 
 xpath_options=()
 [ "$validate" = "false" ] && xpath_options+=("validate=false()")
 [ "$indent" = "true" ] && xpath_options+=("indent=true()")
+[ "$nbsp" = "true" ] && xpath_options+=("nonbreaking-spaces=true()")
 if [ ${#params[@]} -gt 0 ]; then
   entries=""
   for p in "${params[@]}"; do

@@ -63,13 +63,19 @@ znakem, který není písmeno ani číslice (mezera, závorka, uvozovka…); ře
   tabulek se zpracuje samostatně.
 - Atributy (např. názvy rejstříkových hesel v `ReferencedTopic`) se nemění. Ostatní položky archivu se
   zkopírují beze změny, pořadí a komprese zůstanou (`mimetype` první, nekomprimovaný).
+- Rovnou při sazbě: volba `nonbreaking-spaces` (výchozí `false()`) kroků `xidml:create-template`,
+  `xidml:create-document`, `xidml:create-stories` a pipeline `create-idml-document.xpl` (ve skriptu
+  `-NonBreakingSpaces` / `-N`) použije tutéž XSLT na balíček částí před zabalením; výsledek je stejný jako
+  po samostatném kroku, s výchozími `languages`, `default-language` a `letters`. Mezivýsledek
+  `xidml-package.xml` (`debug-path`) se ukládá ještě před touto úpravou.
 
 Volby: `validate` (výchozí `true()`), `debug-path` (ukládá mezivýsledky `ict-content.xml`,
 `xidml-input.xml`, `xidml-package.xml`, `xidml-manifest.xml`), `base-uri`; u `xidml:convert-content`
 a `xidml:create-document` navíc `parameters` (mapa parametrů XSLT); u `xidml:package-parts`,
 `xidml:create-template` a `xidml:create-document` navíc `indent` (odsazení částí IDML, výchozí
-`false()`; obsah elementů `Content` se neodsazuje nikdy, mezera by se stala textem); v pipeline navíc
-`output-path`.
+`false()`; obsah elementů `Content` se neodsazuje nikdy, mezera by se stala textem); u
+`xidml:create-template`, `xidml:create-document` a `xidml:create-stories` navíc `nonbreaking-spaces`
+(pevné mezery za jednopísmennými slovy, výchozí `false()`); v pipeline navíc `output-path`.
 
 ## Spuštění
 
@@ -101,7 +107,11 @@ Morgana xproc/create-idml-document.xpl -option:format=stories -option:output-pat
 Morgana xproc/create-idml-document.xpl -option:idml=../sablony/balbin.idml
 Morgana xproc/create-idml-document.xpl -option:template=../sablony/balbin.idml
 
-# pevné mezery za jednopísmennými slovy (výchozí vstup result/balbin-miscellanea.idml,
+# sazba s pevnými mezerami za jednopísmennými slovy
+Morgana xproc/create-idml-document.xpl -option:nonbreaking-spaces=?true()
+xmlcalabash xproc/create-idml-document.xpl "nonbreaking-spaces=?true()"
+
+# pevné mezery v hotovém IDML (výchozí vstup result/balbin-miscellanea.idml,
 # výstup result/balbin-miscellanea-nbsp.idml); jiné jazyky a písmena
 Morgana xproc/add-nonbreaking-spaces.xpl -option:input-path=../result/balbin.idml -option:output-path=../result/balbin-nbsp.idml
 xmlcalabash xproc/add-nonbreaking-spaces.xpl input-path=../result/balbin.idml output-path=../result/balbin-nbsp.idml
@@ -115,7 +125,8 @@ Volby `create-idml-document.xpl`: `template` (konfigurace `.xml`, nebo soubor `.
 (šablona IDML ke konfiguraci; přepíše `idc:template/@idml`), `parameters`, `output-path`, `validate`,
 `indent` (odsazení ukládaného XML, výchozí `false()`), `format` (`idml` = celé IDML, výchozí;
 `stories` = jen elementy `Story` textu v `xidml:stories`, uložené jako XML; výsledkem pipeline je pak
-`c:result` s URI souboru), `debug-path`, `base-uri`; porty `source` (zdrojový dokument) a `stylesheet`.
+`c:result` s URI souboru), `nonbreaking-spaces` (pevné mezery za jednopísmennými slovy, výchozí
+`false()`), `debug-path`, `base-uri`; porty `source` (zdrojový dokument) a `stylesheet`.
 
 U `create-idml-template.xpl` lze obsah předat i na port `content` (volba `indent` jako výše); jinak se načte z `idc:template/@content`.
 
@@ -125,7 +136,8 @@ U `create-idml-template.xpl` lze obsah předat i na port `content` (volba `inden
 `create-idml-document.xpl` v Morganě nebo Calabashi. Relativní cesty se berou od aktuálního adresáře,
 takže skript lze spustit odkudkoli. Výchozí XSLT je `xslt/tei/balbin-to-content.xsl`, výchozí šablona
 `config/balbin-B5.xml`, výchozí výstup `result/<název vstupu>.idml` (s `-Format stories` / `-f stories`
-`.xml`: jen příběhy textu). `-Indent` / `-I` odsadí ukládané XML. Výpis výsledku pipeline (manifest
+`.xml`: jen příběhy textu). `-Indent` / `-I` odsadí ukládané XML, `-NonBreakingSpaces` / `-N`
+vloží pevné mezery za jednopísmenná slova. Výpis výsledku pipeline (manifest
 archivu) se potlačí (zobrazí ho `-ShowManifest` / `-m`).
 
 ```powershell

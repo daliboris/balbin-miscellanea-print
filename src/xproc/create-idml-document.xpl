@@ -20,6 +20,9 @@
 				<xhtml:code>idc:template</xhtml:code> (default <xhtml:code>../config/balbin-B5.xml</xhtml:code>)
 				or an IDML file; <xhtml:code>$idml</xhtml:code> adds an IDML template to a configuration
 				(styles, masters and geometry are then taken from the IDML, the rest from the configuration).</xhtml:p>
+			<xhtml:p>With <xhtml:code>$nonbreaking-spaces</xhtml:code> the space after the one-letter words a, i, k,
+				o, s, u, v, z in Czech text becomes a no-break space (as in
+				<xhtml:code>xidml:add-nonbreaking-spaces</xhtml:code>).</xhtml:p>
 		</xhtml:section>
 	</p:documentation>
 
@@ -59,6 +62,8 @@
 	<p:option name="indent" as="xs:boolean" select="false()" />
 	<!-- idml: the whole IDML (zip); stories: only the Story elements of the text (xidml:stories, XML) -->
 	<p:option name="format" as="xs:string" select="'idml'" values="('idml', 'stories')" />
+	<!-- no-break spaces after one-letter words (a, i, k, o, s, u, v, z) in Czech text -->
+	<p:option name="nonbreaking-spaces" as="xs:boolean" select="false()" />
 	<p:option name="debug-path" as="xs:anyURI?" select="()" />
 	<p:option name="base-uri" as="xs:anyURI" select="static-base-uri()" />
 
@@ -100,7 +105,7 @@
 	<p:choose>
 		<p:when test="$format = 'stories'">
 			<p:output port="result" />
-			<xidml:create-stories validate="{$validate}" base-uri="{$base-uri}">
+			<xidml:create-stories validate="{$validate}" nonbreaking-spaces="{$nonbreaking-spaces}" base-uri="{$base-uri}">
 				<p:with-option name="debug-path" select="$debug-path" />
 				<p:with-input port="source" pipe="source@create-idml-document" />
 				<p:with-input port="stylesheet" pipe="stylesheet@create-idml-document" />
@@ -114,7 +119,8 @@
 		</p:when>
 		<p:otherwise>
 			<p:output port="result" />
-			<xidml:create-document validate="{$validate}" indent="{$indent}" base-uri="{$base-uri}">
+			<xidml:create-document validate="{$validate}" indent="{$indent}" nonbreaking-spaces="{$nonbreaking-spaces}"
+				base-uri="{$base-uri}">
 				<p:with-option name="debug-path" select="$debug-path" />
 				<p:with-input port="source" pipe="source@create-idml-document" />
 				<p:with-input port="stylesheet" pipe="stylesheet@create-idml-document" />

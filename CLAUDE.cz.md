@@ -1,4 +1,4 @@
-<!-- source-version: 2026-11-29T16:59:49 -->
+<!-- source-version: 2026-11-30T18:37:01 -->
 # CLAUDE.md
 
 Tento soubor poskytuje pokyny pro Claude Code (claude.ai/code) při práci s kódem v tomto repozitáři.
@@ -43,7 +43,11 @@ xmlcalabash xproc/create-idml-template.xpl output-path=../result/kniha.idml
   `xidml-manifest.xml` – nejrychlejší způsob, jak zjistit, co XSLT vytvořila), `base-uri`, `indent`
   (odsazení XML částí IDML, výchozí `false()`; `Content` se neodsazuje nikdy, viz `docs/gotchas.md`);
   pipeline pro TEI navíc `format` (`idml` výchozí | `stories` = jen elementy `Story` textu
-  v `xidml:stories`, uložené jako XML; výstupní port je pak `c:result` s URI).
+  v `xidml:stories`, uložené jako XML; výstupní port je pak `c:result` s URI) a
+  `nonbreaking-spaces` (výchozí `false()`; tytéž pevné mezery jako `add-nonbreaking-spaces.xpl`,
+  použité na `xidml:package` po `create-parts`, takže `xidml-package.xml` se ukládá bez nich; také volba
+  kroků `xidml:create-template`, `xidml:create-document`, `xidml:create-stories`; přepínač skriptu
+  `-NonBreakingSpaces` / `-N`).
 - Obsah se bere z portu `content`, jinak z `idc:template/@content` (relativně ke konfiguraci).
 - `xproc/config.xml` je konfigurace Morgany (konektory Saxon13, schxslt2 pro Schematron, `.rels`
   mapováno na XML). Předejte ji jako první argument (`-config=xproc/config.xml`), pokud globální

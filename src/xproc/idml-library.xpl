@@ -364,6 +364,8 @@
   <p:option name="validate" as="xs:boolean" select="true()" />
   <!-- indent the XML parts of the IDML -->
   <p:option name="indent" as="xs:boolean" select="false()" />
+  <!-- no-break spaces after one-letter words in Czech text (see xidml:add-nonbreaking-spaces) -->
+  <p:option name="nonbreaking-spaces" as="xs:boolean" select="false()" />
   <p:option name="debug-path" as="xs:anyURI?" select="()" />
   <p:option name="base-uri" as="xs:anyURI" select="static-base-uri()" />
 
@@ -381,6 +383,13 @@
   <xidml:create-parts base-uri="{$base-uri}">
    <p:with-option name="debug-path" select="$debug-path" />
   </xidml:create-parts>
+
+  <!-- the stylesheet works on the parts of xidml:package as well as on those of xidml:idml -->
+  <p:if test="$nonbreaking-spaces">
+   <p:xslt>
+    <p:with-input port="stylesheet" href="../xslt/idml-nonbreaking-spaces.xsl" />
+   </p:xslt>
+  </p:if>
 
   <xidml:package-parts indent="{$indent}" base-uri="{$base-uri}">
    <p:with-option name="debug-path" select="$debug-path" />
@@ -575,6 +584,8 @@
   <p:option name="validate" as="xs:boolean" select="true()" />
   <!-- indent the XML parts of the IDML -->
   <p:option name="indent" as="xs:boolean" select="false()" />
+  <!-- no-break spaces after one-letter words in Czech text (see xidml:add-nonbreaking-spaces) -->
+  <p:option name="nonbreaking-spaces" as="xs:boolean" select="false()" />
   <p:option name="debug-path" as="xs:anyURI?" select="()" />
   <p:option name="base-uri" as="xs:anyURI" select="static-base-uri()" />
 
@@ -589,7 +600,8 @@
    <p:with-option name="parameters" select="$parameters" />
   </xidml:convert-content>
 
-  <xidml:create-template validate="{$validate}" indent="{$indent}" base-uri="{$base-uri}">
+  <xidml:create-template validate="{$validate}" indent="{$indent}" nonbreaking-spaces="{$nonbreaking-spaces}"
+   base-uri="{$base-uri}">
    <p:with-option name="debug-path" select="$debug-path" />
    <p:with-input port="source" pipe="template@create-document" />
    <p:with-input port="content" pipe="result@content" />
@@ -647,6 +659,8 @@
   -->
   <p:option name="parameters" as="map(xs:QName, item()*)?" select="()" />
   <p:option name="validate" as="xs:boolean" select="true()" />
+  <!-- no-break spaces after one-letter words in Czech text (see xidml:add-nonbreaking-spaces) -->
+  <p:option name="nonbreaking-spaces" as="xs:boolean" select="false()" />
   <p:option name="debug-path" as="xs:anyURI?" select="()" />
   <p:option name="base-uri" as="xs:anyURI" select="static-base-uri()" />
 
@@ -676,6 +690,12 @@
   <xidml:create-parts base-uri="{$base-uri}">
    <p:with-option name="debug-path" select="$debug-path" />
   </xidml:create-parts>
+
+  <p:if test="$nonbreaking-spaces">
+   <p:xslt>
+    <p:with-input port="stylesheet" href="../xslt/idml-nonbreaking-spaces.xsl" />
+   </p:xslt>
+  </p:if>
 
   <!-- the package holds the stories in this order: masters, sections, marginalia -->
   <p:identity>

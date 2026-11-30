@@ -1,4 +1,4 @@
-<!-- source-version: 2026-11-29T16:59:39 -->
+<!-- source-version: 2026-11-30T18:37:01 -->
 # Změny
 
 ## 2026-11-25 – Oprava `err:XC0120` z `p:archive-manifest`
@@ -349,3 +349,18 @@
   `result/balbin-miscellanea.idml` přidá 431 pevných mezer, v Morganě 1.9 i Calabashi 3.1.0 stejně; mění
   se jen U+0020 → U+00A0 uvnitř `Content`, ostatní položky zipu jsou bajtově shodné a ve stejném pořadí.
   Nový test prochází v obou procesorech.
+
+## 2026-11-29 – Volba `nonbreaking-spaces` při sazbě
+
+- **Požadavek:** volba, která pevné mezery za jednopísmennými slovy doplní rovnou při sazbě.
+- **Co:** volba `nonbreaking-spaces` (`xs:boolean`, výchozí `false()`) kroků `xidml:create-template`,
+  `xidml:create-document`, `xidml:create-stories` (`src/xproc/idml-library.xpl`) a pipeline
+  `src/xproc/create-idml-document.xpl`; přepínač `-NonBreakingSpaces` (`convert-tei-to-idml.ps1`) / `-N`,
+  `--nbsp` (`convert-tei-to-idml.sh`); nový test `src/tests/xidml-create-template-nbsp.xml`;
+  `src/README.md`. S volbou se `xslt/idml-nonbreaking-spaces.xsl` spustí nad `xidml:package` mezi
+  `create-parts` a `package-parts` (nebo výběrem příběhů).
+- **Proč:** bez dalšího průchodu zipem. Šablona přijme libovolný kořen s potomky `xidml:part`, takže
+  funguje i nad balíčkem. Na ukázce TEI 08-09 má IDML vysázené s volbou stejné příběhy jako IDML vysázené
+  bez ní a prohnané `add-nonbreaking-spaces.xpl` (431 pevných mezer), v Morganě 1.9 i Calabashi 3.1.0;
+  ostatní části se nemění a příběhy z `format=stories` se shodují s příběhy v IDML. Nový test,
+  `xidml-nonbreaking-spaces.xml` a `xidml-create-template.xml` procházejí v obou procesorech.
