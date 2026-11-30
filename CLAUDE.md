@@ -35,6 +35,9 @@ xmlcalabash xproc/create-idml-template.xpl output-path=../result/kniha.idml
   A map option is passed as XPath in both processors:
   `"-option:parameters=?map{xs:QName('index-mark-position'):'before'}"` (Morgana),
   `"parameters=?map{…}"` (Calabash 3.1.0).
+- No-break spaces after one-letter words (Czech a, i, k, o, s, u, v, z) in an existing IDML:
+  `xproc/add-nonbreaking-spaces.xpl` (options `input-path`, default `result/balbin-miscellanea.idml`,
+  `output-path`, default `result/balbin-miscellanea-nbsp.idml`, `languages`, `default-language`, `letters`).
 - Options: `validate` (Schematron, default `true()`), `debug-path` (stores the intermediate
   `ict-content.xml` (TEI pipeline only), `xidml-input.xml`, `xidml-package.xml`, `xidml-manifest.xml`
   there — the fastest way to inspect what the XSLT produced), `base-uri`, `indent` (indent the XML
@@ -84,6 +87,12 @@ chained by `xidml:create-template`:
 3. `xidml:package-parts` — `xslt/idml-manifest.xsl` builds the `c:archive` manifest (`mimetype`
    first, stored uncompressed — required by IDML); each part is unwrapped, given a fake base URI
    under `parts-base-uri` matching its manifest `href`, and zipped by `p:archive`.
+4. (optional, separate) `xidml:add-nonbreaking-spaces` — IDML zip → IDML zip: `xslt/idml-nonbreaking-spaces.xsl`
+   puts U+00A0 after one-letter words in the `Content` of `Stories/*.xml` whose language (`AppliedLanguage`
+   of the ranges, then of their styles along `BasedOn`) is in `languages`, recognising words across
+   elements (one `xsl:iterate` per story/footnote/cell carrying the last two characters). The archive is
+   rebuilt with the input's own manifest, other entries copied as binary (`p:archive` updating via its
+   `archive` port reorders entries in Morgana; see `docs/gotchas.md`).
 
 XSLT (`idml-parts.xsl` includes `xslt/modules/*.xsl`; all share its global variables):
 

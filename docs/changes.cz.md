@@ -1,4 +1,4 @@
-<!-- source-version: 2026-11-29T16:40:47 -->
+<!-- source-version: 2026-11-29T16:59:39 -->
 # Změny
 
 ## 2026-11-25 – Oprava `err:XC0120` z `p:archive-manifest`
@@ -331,3 +331,21 @@
   z jejích odhadnutých stran. Totéž by ve výchozím režimu jednoho příběhu vyprázdnilo první stranu
   textu. Všech 11 testů prochází
   v Morganě 1.9; oba změněné testy i v Calabashi 3.1.0.
+
+## 2026-11-29 – Pevné mezery za jednopísmennými slovy
+
+- **Požadavek:** samostatný krok, který v českém textu IDML nahradí obyčejné mezery za jednopísmennými
+  spojkami a předložkami (a, i, k, o, s, u, v, z) pevnými mezerami.
+- **Co:** nový krok knihovny `xidml:add-nonbreaking-spaces` (ZIP IDML → ZIP IDML) v
+  `src/xproc/idml-library.xpl`, šablona `src/xslt/idml-nonbreaking-spaces.xsl`, pipeline
+  `src/xproc/add-nonbreaking-spaces.xpl` (volby `input-path`, výchozí `result/balbin-miscellanea.idml`,
+  `output-path`, výchozí `result/balbin-miscellanea-nbsp.idml`, `languages`, `default-language`,
+  `letters`), test `src/tests/xidml-nonbreaking-spaces.xml`, oddíl v `src/README.md`. Mění se jen text,
+  jehož jazyk (`AppliedLanguage` úseků stylů nebo, zděděný přes `BasedOn`, jejich stylů) je v `languages`
+  (výchozí `$ID/Czech`); slova rozdělená mezi prvky (úseky stylů, rejstříkové značky) se poznají; atributy
+  a položky archivu kromě příběhů zůstávají beze změny.
+- **Proč:** samostatný krok funguje nad libovolným IDML, i uloženým z InDesignu nebo vytvořeným
+  `create-idml-document.xpl`, a výstup generátoru nemění, pokud se o to nepožádá. Na ukázce
+  `result/balbin-miscellanea.idml` přidá 431 pevných mezer, v Morganě 1.9 i Calabashi 3.1.0 stejně; mění
+  se jen U+0020 → U+00A0 uvnitř `Content`, ostatní položky zipu jsou bajtově shodné a ve stejném pořadí.
+  Nový test prochází v obou procesorech.

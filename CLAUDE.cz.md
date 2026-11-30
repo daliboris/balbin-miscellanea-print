@@ -1,4 +1,4 @@
-<!-- source-version: 2026-11-29T16:40:11 -->
+<!-- source-version: 2026-11-29T16:59:49 -->
 # CLAUDE.md
 
 Tento soubor poskytuje pokyny pro Claude Code (claude.ai/code) při práci s kódem v tomto repozitáři.
@@ -35,6 +35,9 @@ xmlcalabash xproc/create-idml-template.xpl output-path=../result/kniha.idml
   Volba typu mapa se v obou procesorech předává jako XPath:
   `"-option:parameters=?map{xs:QName('index-mark-position'):'before'}"` (Morgana),
   `"parameters=?map{…}"` (Calabash 3.1.0).
+- Pevné mezery za jednopísmennými slovy (česká a, i, k, o, s, u, v, z) v existujícím IDML:
+  `xproc/add-nonbreaking-spaces.xpl` (volby `input-path`, výchozí `result/balbin-miscellanea.idml`,
+  `output-path`, výchozí `result/balbin-miscellanea-nbsp.idml`, `languages`, `default-language`, `letters`).
 - Volby: `validate` (Schematron, výchozí `true()`), `debug-path` (uloží tam mezivýsledky
   `ict-content.xml` (jen pipeline pro TEI), `xidml-input.xml`, `xidml-package.xml`,
   `xidml-manifest.xml` – nejrychlejší způsob, jak zjistit, co XSLT vytvořila), `base-uri`, `indent`
@@ -85,6 +88,12 @@ zřetězené krokem `xidml:create-template`:
 3. `xidml:package-parts` — `xslt/idml-manifest.xsl` vytvoří manifest `c:archive` (`mimetype` první
    a nekomprimovaný – IDML to vyžaduje); každá část se rozbalí, dostane fiktivní base URI pod
    `parts-base-uri` odpovídající `href` v manifestu a `p:archive` je zazipuje.
+4. (volitelný, samostatný) `xidml:add-nonbreaking-spaces` — ZIP IDML → ZIP IDML: `xslt/idml-nonbreaking-spaces.xsl`
+   vloží U+00A0 za jednopísmenná slova v `Content` souborů `Stories/*.xml`, jejichž jazyk (`AppliedLanguage`
+   úseků, pak jejich stylů přes `BasedOn`) je v `languages`; slova pozná i přes hranice prvků (jeden
+   `xsl:iterate` na příběh/poznámku/buňku, nese poslední dva znaky). Archiv se sestaví znovu s manifestem
+   vstupu, ostatní položky se kopírují binárně (`p:archive` aktualizující archiv přes port `archive`
+   v Morganě přehází pořadí položek; viz `docs/gotchas.md`).
 
 XSLT (`idml-parts.xsl` vkládá `xslt/modules/*.xsl`; všechny sdílejí jeho globální proměnné):
 

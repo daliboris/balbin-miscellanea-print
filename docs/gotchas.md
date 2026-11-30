@@ -183,3 +183,24 @@ is ignored by InDesign, but DesignCraft moves the text to the next frame and lea
 `StartParagraph="Anywhere"` on the first paragraph of every section story whose style breaks the page
 (`idf:no-page-break`); a section starts on a new page anyway (`@start="recto"` adds a blank verso
 itself).
+
+## Updating an archive with `p:archive` reorders it in Morgana
+
+`p:archive` can update an existing archive (port `archive`: entries named in the manifest are replaced,
+the rest kept). XML Calabash 3.1.0 keeps the order of the entries, Morgana 1.9 does not: the replaced
+entry came first and `mimetype` ended up in the middle (tested 2026-11-29), which breaks IDML. So
+`xidml:add-nonbreaking-spaces` rebuilds the whole archive with the input's own manifest
+(`p:archive-manifest`, which lists the entries in archive order with `method`, in both processors),
+reduced to `name`, `href` and `method`; the entries it does not change are unarchived as
+`application/octet-stream`, so they are copied byte for byte.
+
+## No-break spaces depend on the language set in the IDML
+
+`xidml:add-nonbreaking-spaces` changes only text whose `AppliedLanguage` is in `languages`. The generator
+sets a language only on `$ID/NormalParagraphStyle` (`idc:document/@language`, default `$ID/Czech`) and
+`balbin-to-content.xsl` does not carry `xml:lang` over, so in an IDML from this generator all text counts
+as Czech, Latin quotations included (`a`, `o` are Latin words too). To keep Latin out, give its styles
+`AppliedLanguage="$ID/Latin"` in the configuration. Not checked in InDesign: whether InDesign uses exactly
+`$ID/Czech` for Czech in IDML it saves (the generator writes that value). Attributes are never changed,
+so the topic names in `PageReference/@ReferencedTopic` keep their ordinary spaces and still match the
+topics in `designmap.xml`.

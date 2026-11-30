@@ -22,6 +22,8 @@
     <xhtml:li><xhtml:code>xidml:create-document</xhtml:code> – source document + XSLT + template → IDML with the typeset text</xhtml:li>
     <xhtml:li><xhtml:code>xidml:create-stories</xhtml:code> – source document + XSLT + template → the IDML
      <xhtml:code>Story</xhtml:code> elements of the text (<xhtml:code>xidml:stories</xhtml:code>)</xhtml:li>
+    <xhtml:li><xhtml:code>xidml:add-nonbreaking-spaces</xhtml:code> – IDML → IDML with no-break spaces after
+     one-letter words (Czech a, i, k, o, s, u, v, z)</xhtml:li>
    </xhtml:ul>
   </xhtml:section>
  </p:documentation>
@@ -681,6 +683,115 @@
   </p:identity>
 
   <p:wrap-sequence wrapper="xidml:stories" />
+
+ </p:declare-step>
+
+ <!--
+      ×××××××××××××××××××××××××××
+      ×××××  PIPELINE STEP  ×××××
+      ×××××××××××××××××××××××××××
+ -->
+ <p:declare-step type="xidml:add-nonbreaking-spaces" name="add-nonbreaking-spaces">
+  <p:documentation>
+   <xhtml:section>
+    <xhtml:h2>Adding no-break spaces after one-letter words</xhtml:h2>
+    <xhtml:p>In the stories of an IDML file (zip), replaces the ordinary space after a one-letter word (by default
+     the Czech prepositions and conjunctions a, i, k, o, s, u, v, z, in either case) with a no-break space
+     (U+00A0), only in text whose language (<xhtml:code>AppliedLanguage</xhtml:code> of the style ranges or,
+     inherited, of the styles in <xhtml:code>Resources/Styles.xml</xhtml:code>) is one of
+     <xhtml:code>$languages</xhtml:code>. Works on any IDML, not only on one made by this library; see
+     <xhtml:code>xslt/idml-nonbreaking-spaces.xsl</xhtml:code>.</xhtml:p>
+    <xhtml:p>The archive is rebuilt with the manifest of the input (same order of entries and compression, so
+     <xhtml:code>mimetype</xhtml:code> stays first and stored); the entries other than the stories are copied
+     byte for byte.</xhtml:p>
+   </xhtml:section>
+  </p:documentation>
+
+  <!--
+   >>>>>>>>>>>>>>>>>
+   >> INPUT PORTS >>
+   >>>>>>>>>>>>>>>>>
+  -->
+  <p:input  port="source" primary="true" content-types="application/zip" />
+
+  <!--
+   <<<<<<<<<<<<<<<<<<
+   << OUTPUT PORTS <<
+   <<<<<<<<<<<<<<<<<<
+  -->
+  <p:output port="result" primary="true" content-types="application/zip" />
+
+  <!--
+   +++++++++++++
+   ++ OPTIONS ++
+   +++++++++++++
+  -->
+  <!-- InDesign languages (AppliedLanguage) whose text is changed -->
+  <p:option name="languages" as="xs:string*" select="'$ID/Czech'" />
+  <!-- language of text for which neither the style ranges nor the styles set one -->
+  <p:option name="default-language" as="xs:string" select="'$ID/Czech'" />
+  <!-- the one-letter words, as the content of a regular expression character class -->
+  <p:option name="letters" as="xs:string" select="'aikosuvzAIKOSUVZ'" />
+  <!-- base URI given to the unpacked entries; the entry name is the rest of the URI -->
+  <p:option name="parts-base-uri" as="xs:string" select="'https://www.daliboris.cz/idml/nbsp/'" />
+
+  <!--
+   *******************
+   ** PIPELINE BODY **
+   *******************
+  -->
+  <!-- the manifest of the input, reduced to what p:archive needs (it would read the other attributes too) -->
+  <p:archive-manifest relative-to="{$parts-base-uri}" />
+  <p:delete name="manifest" match="c:entry/@*[not(name() = ('name', 'href', 'method'))]" />
+
+  <!-- everything but the stories, unparsed -->
+  <p:unarchive name="other-entries" format="zip" exclude-filter="^Stories/" relative-to="{$parts-base-uri}">
+   <p:with-input pipe="source@add-nonbreaking-spaces" />
+   <p:with-option name="override-content-types" select="[['.*', 'application/octet-stream']]" />
+  </p:unarchive>
+
+  <!-- the stories, and the styles for the languages -->
+  <p:unarchive format="zip" relative-to="{$parts-base-uri}">
+   <p:with-input pipe="source@add-nonbreaking-spaces" />
+   <p:with-option name="include-filter" select="('^Stories/.*\.xml$', '^Resources/Styles\.xml$')" />
+   <p:with-option name="override-content-types" select="[['\.xml$', 'application/xml']]" />
+  </p:unarchive>
+  <p:for-each>
+   <p:variable name="name" as="xs:string" select="substring-after(string(base-uri(/)), $parts-base-uri)" />
+   <p:wrap-sequence wrapper="xidml:part" />
+   <p:add-attribute attribute-name="name" attribute-value="{$name}" />
+  </p:for-each>
+  <p:wrap-sequence wrapper="xidml:idml" />
+
+  <p:xslt>
+   <p:with-input port="stylesheet" href="../xslt/idml-nonbreaking-spaces.xsl" />
+   <p:with-option name="parameters" select="map {
+    'languages' : $languages, 'default-language' : $default-language, 'letters' : $letters }" />
+  </p:xslt>
+
+  <p:for-each name="stories">
+   <p:with-input select="/xidml:idml/xidml:part[starts-with(@name, 'Stories/')]" />
+   <p:output port="result" sequence="true" />
+   <p:variable name="name" as="xs:string" select="string(/xidml:part/@name)" />
+   <p:unwrap match="/xidml:part" />
+   <p:namespace-delete prefixes="xidml" />
+   <!-- as in xidml:package-parts: Content is never indented -->
+   <p:set-properties merge="true">
+    <p:with-option name="properties" select="map {
+     'base-uri' : xs:anyURI(resolve-uri($name, $parts-base-uri)),
+     'serialization' : map {
+       'method' : 'xml', 'encoding' : 'UTF-8', 'indent' : false(), 'omit-xml-declaration' : false()
+     } }" />
+   </p:set-properties>
+  </p:for-each>
+
+  <p:archive format="zip">
+   <p:with-input port="source">
+    <p:pipe step="other-entries" port="result" />
+    <p:pipe step="stories" port="result" />
+   </p:with-input>
+   <p:with-input port="manifest" pipe="result@manifest" />
+  </p:archive>
 
  </p:declare-step>
 

@@ -1,0 +1,87 @@
+<t:test xmlns:t="http://xproc.org/ns/testsuite/3.0" expected="pass">
+
+<t:info>
+  <t:title>xidml:add-nonbreaking-spaces – no-break spaces after one-letter words in Czech text</t:title>
+  <t:revision-history>
+    <t:revision>
+      <t:date>2026-11-29</t:date>
+      <t:author>
+        <t:name>Boris Lehečka</t:name>
+      </t:author>
+      <t:description xmlns="http://www.w3.org/1999/xhtml">
+        <p>Initial version.</p>
+      </t:description>
+    </t:revision>
+  </t:revision-history>
+</t:info>
+
+<t:description xmlns="http://www.w3.org/1999/xhtml">
+  <p>Packs a minimal IDML (mimetype, styles, one story) with <code>xidml:package-parts</code>, runs
+    <code>xidml:add-nonbreaking-spaces</code> and reads the result back. Checked: chains of one-letter words
+    (<code>a v Praze</code>), upper case, a word split between elements (an index marker between the letter and
+    the space), a paragraph end and a footnote as boundaries, words that only end in one of the letters, text whose
+    language is Latin by the paragraph style, by an inherited character style or by a local
+    <code>AppliedLanguage</code> (unchanged), Czech set locally inside a Latin paragraph, attributes (unchanged),
+    and the archive: <code>mimetype</code> first and stored.</p>
+</t:description>
+
+<t:pipeline>
+  <p:declare-step xmlns:p="http://www.w3.org/ns/xproc"
+    xmlns:xidml="https://www.daliboris.cz/ns/xproc/idml" version="3.0">
+    <p:import href="../xproc/idml-library.xpl" />
+    <p:output port="result" />
+
+    <xidml:package-parts>
+      <p:with-input>
+        <p:inline><xidml:package>
+          <xidml:part name="mimetype" content-type="text/plain">application/vnd.adobe.indesign-idml-package</xidml:part>
+          <xidml:part name="Resources/Styles.xml" content-type="application/xml"><idPkg:Styles xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging" DOMVersion="8.0"><RootCharacterStyleGroup Self="uRootCharacterStyleGroup"><CharacterStyle Self="CharacterStyle/$ID/[No character style]" Name="$ID/[No character style]"/><CharacterStyle Self="CharacterStyle/Latinsky" Name="Latinsky" AppliedLanguage="$ID/Latin"><Properties><BasedOn type="string">$ID/[No character style]</BasedOn></Properties></CharacterStyle><CharacterStyle Self="CharacterStyle/Citát" Name="Citát" FontStyle="Italic"><Properties><BasedOn type="object">CharacterStyle/Latinsky</BasedOn></Properties></CharacterStyle></RootCharacterStyleGroup><RootParagraphStyleGroup Self="uRootParagraphStyleGroup"><ParagraphStyle Self="ParagraphStyle/$ID/[No paragraph style]" Name="$ID/[No paragraph style]"/><ParagraphStyle Self="ParagraphStyle/$ID/NormalParagraphStyle" Name="$ID/NormalParagraphStyle" AppliedLanguage="$ID/Czech"><Properties><BasedOn type="string">$ID/[No paragraph style]</BasedOn></Properties></ParagraphStyle><ParagraphStyle Self="ParagraphStyle/Text" Name="Text"><Properties><BasedOn type="object">ParagraphStyle/$ID/NormalParagraphStyle</BasedOn></Properties></ParagraphStyle><ParagraphStyle Self="ParagraphStyle/Latina" Name="Latina" AppliedLanguage="$ID/Latin"><Properties><BasedOn type="object">ParagraphStyle/Text</BasedOn></Properties></ParagraphStyle></RootParagraphStyleGroup></idPkg:Styles></xidml:part>
+          <xidml:part name="Stories/Story_u1.xml" content-type="application/xml"><idPkg:Story xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging" DOMVersion="8.0"><Story Self="u1"><ParagraphStyleRange AppliedParagraphStyle="ParagraphStyle/Text"><CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]"><Content>Šel a v Praze i s ním. V lese k nám (o nich) u nás</Content><Br/><Content>Byl v</Content></CharacterStyleRange><CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]"><PageReference Self="uPageRef1" PageReferenceType="CurrentPage" ReferencedTopic="uTopicnz a v"/></CharacterStyleRange><CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]"><Content> Brně, tov</Content></CharacterStyleRange><CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]"><Content> ar, slovo konec a</Content><Br/><Content>z jara</Content><Footnote><ParagraphStyleRange AppliedParagraphStyle="ParagraphStyle/Text"><CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]"><Content><?ACE 4?></Content><Content> Viz s poznámkou</Content></CharacterStyleRange></ParagraphStyleRange></Footnote><Content> pak</Content></CharacterStyleRange><CharacterStyleRange AppliedCharacterStyle="CharacterStyle/Citát"><Content>et a te</Content></CharacterStyleRange><CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]" AppliedLanguage="$ID/Latin"><Content>o vos</Content><Br/></CharacterStyleRange></ParagraphStyleRange><ParagraphStyleRange AppliedParagraphStyle="ParagraphStyle/Latina"><CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]"><Content>a te, o domine</Content></CharacterStyleRange><CharacterStyleRange AppliedCharacterStyle="CharacterStyle/$ID/[No character style]" AppliedLanguage="$ID/Czech"><Content> a v Brně</Content></CharacterStyleRange></ParagraphStyleRange></Story></idPkg:Story></xidml:part>
+        </xidml:package></p:inline>
+      </p:with-input>
+    </xidml:package-parts>
+
+    <xidml:add-nonbreaking-spaces name="nbsp" />
+
+    <!-- the zip from p:archive has no base URI (err:XC0120 without relative-to) -->
+    <p:archive-manifest name="manifest" relative-to="{static-base-uri()}" />
+
+    <xidml:read-idml name="parts">
+      <p:with-input pipe="result@nbsp" />
+    </xidml:read-idml>
+
+    <p:wrap-sequence wrapper="result">
+      <p:with-input>
+        <p:pipe step="manifest" port="result" />
+        <p:pipe step="parts" port="result" />
+      </p:with-input>
+    </p:wrap-sequence>
+  </p:declare-step>
+</t:pipeline>
+
+<t:schematron>
+  <s:schema xmlns:s="http://purl.oclc.org/dsdl/schematron" queryBinding="xslt2">
+     <s:ns prefix="c" uri="http://www.w3.org/ns/xproc-step"/>
+     <s:ns prefix="xidml" uri="https://www.daliboris.cz/ns/xproc/idml"/>
+     <s:pattern>
+       <s:rule context="/result">
+         <s:let name="c" value="xidml:idml/xidml:part[@name = 'Stories/Story_u1.xml']//Content ! string()"/>
+         <s:assert test="c:archive/c:entry[1][@name = 'mimetype'][@method = 'none']">mimetype is not the first, stored entry.</s:assert>
+         <s:assert test="count(c:archive/c:entry) = 3">Expected 3 entries (<s:value-of select="count(c:archive/c:entry)"/>).</s:assert>
+         <s:assert test="count($c) = 12">Expected 12 Content elements (<s:value-of select="count($c)"/>).</s:assert>
+         <s:assert test="$c[1] = 'Šel a&#xA0;v&#xA0;Praze i&#xA0;s&#xA0;ním. V&#xA0;lese k&#xA0;nám (o&#xA0;nich) u&#xA0;nás'">Chains, upper case, brackets: <s:value-of select="$c[1]"/></s:assert>
+         <s:assert test="$c[2] = 'Byl v' and $c[3] = '&#xA0;Brně, tov'">A word split by an index marker: '<s:value-of select="$c[2]"/>' '<s:value-of select="$c[3]"/>'</s:assert>
+         <s:assert test="$c[4] = ' ar, slovo konec a'">'tov' + ' ar' is not a one-letter word: <s:value-of select="$c[4]"/></s:assert>
+         <s:assert test="$c[5] = 'z&#xA0;jara'">After a paragraph end: <s:value-of select="$c[5]"/></s:assert>
+         <s:assert test="$c[7] = ' Viz s&#xA0;poznámkou'">Footnote text: '<s:value-of select="$c[7]"/>'</s:assert>
+         <s:assert test="$c[8] = ' pak'">A footnote is a boundary: '<s:value-of select="$c[8]"/>'</s:assert>
+         <s:assert test="$c[9] = 'et a te'">Latin by an inherited character style: <s:value-of select="$c[9]"/></s:assert>
+         <s:assert test="$c[10] = 'o vos'">Latin by a local AppliedLanguage: <s:value-of select="$c[10]"/></s:assert>
+         <s:assert test="$c[11] = 'a te, o domine'">Latin by the paragraph style: <s:value-of select="$c[11]"/></s:assert>
+         <s:assert test="$c[12] = ' a&#xA0;v&#xA0;Brně'">Czech set locally in a Latin paragraph: '<s:value-of select="$c[12]"/>'</s:assert>
+         <s:assert test="//PageReference/@ReferencedTopic = 'uTopicnz a v'">Attributes must not change.</s:assert>
+       </s:rule>
+     </s:pattern>
+  </s:schema>
+</t:schematron>
+</t:test>

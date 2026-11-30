@@ -1,4 +1,4 @@
-<!-- source-version: 2026-11-29T16:40:47 -->
+<!-- source-version: 2026-11-30T18:37:01 -->
 # Úskalí
 
 ## `p:archive-manifest` po `p:archive` potřebuje `relative-to`
@@ -185,3 +185,24 @@ InDesign ignoruje, DesignCraft ale přesune text do dalšího rámečku a první
 každého příběhu oddílu, jehož styl zalamuje stranu, zapíše `StartParagraph="Anywhere"`
 (`idf:no-page-break`); oddíl začíná na nové straně tak jako tak (`@start="recto"` si prázdnou sudou stranu
 vloží sám).
+
+## Aktualizace archivu krokem `p:archive` přehází v Morganě pořadí
+
+`p:archive` umí aktualizovat existující archiv (port `archive`: položky uvedené v manifestu se nahradí,
+ostatní zůstanou). XML Calabash 3.1.0 pořadí položek zachová, Morgana 1.9 ne: nahrazená položka se dostala
+na začátek a `mimetype` doprostřed (vyzkoušeno 2026-11-29), což IDML rozbije. Proto
+`xidml:add-nonbreaking-spaces` sestaví celý archiv znovu s vlastním manifestem vstupu
+(`p:archive-manifest`, který v obou procesorech vypíše položky v pořadí archivu i s `method`), zúženým na
+`name`, `href` a `method`; položky, které nemění, rozbalí jako `application/octet-stream`, takže se
+zkopírují bajt po bajtu.
+
+## Pevné mezery závisejí na jazyku nastaveném v IDML
+
+`xidml:add-nonbreaking-spaces` mění jen text, jehož `AppliedLanguage` je v `languages`. Generátor nastavuje
+jazyk jen u `$ID/NormalParagraphStyle` (`idc:document/@language`, výchozí `$ID/Czech`) a
+`balbin-to-content.xsl` `xml:lang` nepřenáší, takže v IDML z tohoto generátoru se za český považuje
+všechen text včetně latinských citátů (`a`, `o` jsou i latinská slova). Chcete-li latinu vynechat, dejte
+jejím stylům v konfiguraci `AppliedLanguage="$ID/Latin"`. V InDesignu neověřeno: zda InDesign v IDML,
+které uloží, používá pro češtinu právě `$ID/Czech` (generátor zapisuje tuto hodnotu). Atributy se nemění
+nikdy, takže názvy hesel v `PageReference/@ReferencedTopic` si ponechají obyčejné mezery a dál odpovídají
+heslům v `designmap.xml`.

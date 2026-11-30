@@ -14,11 +14,13 @@ config/balbin-B5.xml            konfigurace pro Balbínova Miscellanea (styly pr
 content/ukazka-edice.xml        ukázkový obsah (ict:content)
 xproc/create-idml-template.xpl  pipeline: konfigurace (+ obsah) → šablona IDML
 xproc/create-idml-document.xpl  pipeline: TEI + XSLT + šablona → IDML se sazbou
+xproc/add-nonbreaking-spaces.xpl pipeline: IDML → IDML s pevnými mezerami za jednopísmennými slovy
 xproc/idml-library.xpl          knihovna kroků xidml:*
 scripts/convert-tei-to-idml.*   skript: spuštění create-idml-document.xpl (vstup, XSLT, šablona, …)
 xslt/idml-parts.xsl             konfigurace + obsah (+ šablona IDML) → části IDML (xidml:package)
 xslt/modules/*.xsl              funkce, zdroje, příběhy, dvojstrany, designmap
 xslt/idml-manifest.xsl          manifest pro p:archive
+xslt/idml-nonbreaking-spaces.xsl pevné mezery za jednopísmennými slovy v příbězích IDML
 xslt/tei/balbin-to-content.xsl  TEI Balbínových Miscellaneí → ict:content
 schematron/xidml-input.sch      kontrola konzistence konfigurace, šablony IDML a obsahu
 indesign/*.jsx                  skripty pro InDesign (úpravy po sazbě)
@@ -39,6 +41,28 @@ result/                         výstup
 | `xidml:convert-content` | zdrojový dokument + XSLT (port `stylesheet`) → `ict:content`; jiný výsledek = chyba `xidml:not-content` |
 | `xidml:create-document` | zdrojový dokument + XSLT + šablona (port `template`, volitelně `idml`) → IDML |
 | `xidml:create-stories` | zdrojový dokument + XSLT + šablona → `xidml:stories` s elementy `Story` textu: příběhy oddílů s textem (ne generovaného obsahu a rejstříků ani vzorových stran) a pak příběhy marginálií |
+| `xidml:add-nonbreaking-spaces` | soubor IDML (ZIP) → IDML (ZIP), v němž je v českém textu za jednopísmennými předložkami a spojkami pevná mezera (viz níže) |
+
+### Pevné mezery za jednopísmennými slovy
+
+`xidml:add-nonbreaking-spaces` (pipeline `xproc/add-nonbreaking-spaces.xpl`, XSLT
+`xslt/idml-nonbreaking-spaces.xsl`) nahradí v příbězích (`Stories/*.xml`) libovolného souboru IDML obyčejnou
+mezeru (U+0020) za jednopísmenným slovem pevnou mezerou (U+00A0), aby slovo nezůstalo na konci řádku.
+Jednopísmenné slovo je jedno z písmen `letters` (výchozí `aikosuvzAIKOSUVZ`) na začátku odstavce nebo za
+znakem, který není písmeno ani číslice (mezera, závorka, uvozovka…); řetězy (`a v Praze`) se nahradí celé.
+
+- Mění se jen text v jazycích `languages` (výchozí `$ID/Czech`). Jazyk určuje `AppliedLanguage` úseku
+  znakového stylu, pak jeho znakového stylu, pak úseku odstavcového stylu, pak odstavcového stylu (styly ho
+  dědí přes `BasedOn`, čtou se z `Resources/Styles.xml`); neurčí-li ho nic, platí `default-language`
+  (výchozí `$ID/Czech`). Generátor nastavuje jazyk jen u `$ID/NormalParagraphStyle`
+  (`idc:document/@language`), takže latinský text se vynechá jen tehdy, má-li latinu jeho styl
+  (`AppliedLanguage="$ID/Latin"` v konfiguraci) nebo úsek.
+- Slova se poznají i přes hranice prvků (úseky stylů, `Content`, rejstříkové značky `PageReference`): `v`
+  na konci jednoho úseku a mezera na začátku dalšího se nahradí. Konec odstavce (`Br`), zvláštní znaky
+  (`<?ACE …?>`), poznámka pod čarou, ukotvený rámeček a tabulka slovo oddělují; text poznámek a buněk
+  tabulek se zpracuje samostatně.
+- Atributy (např. názvy rejstříkových hesel v `ReferencedTopic`) se nemění. Ostatní položky archivu se
+  zkopírují beze změny, pořadí a komprese zůstanou (`mimetype` první, nekomprimovaný).
 
 Volby: `validate` (výchozí `true()`), `debug-path` (ukládá mezivýsledky `ict-content.xml`,
 `xidml-input.xml`, `xidml-package.xml`, `xidml-manifest.xml`), `base-uri`; u `xidml:convert-content`
@@ -76,7 +100,16 @@ Morgana xproc/create-idml-document.xpl -option:format=stories -option:output-pat
 # šablona IDML doplňující konfiguraci, nebo samotný soubor IDML
 Morgana xproc/create-idml-document.xpl -option:idml=../sablony/balbin.idml
 Morgana xproc/create-idml-document.xpl -option:template=../sablony/balbin.idml
+
+# pevné mezery za jednopísmennými slovy (výchozí vstup result/balbin-miscellanea.idml,
+# výstup result/balbin-miscellanea-nbsp.idml); jiné jazyky a písmena
+Morgana xproc/add-nonbreaking-spaces.xpl -option:input-path=../result/balbin.idml -option:output-path=../result/balbin-nbsp.idml
+xmlcalabash xproc/add-nonbreaking-spaces.xpl input-path=../result/balbin.idml output-path=../result/balbin-nbsp.idml
+Morgana xproc/add-nonbreaking-spaces.xpl "-option:languages=?('`$ID/Czech','`$ID/Slovak')" -option:letters=aikosuvzAIKOSUVZ
 ```
+
+Volby `add-nonbreaking-spaces.xpl`: `input-path`, `output-path`, `languages`, `default-language`, `letters`,
+`base-uri`.
 
 Volby `create-idml-document.xpl`: `template` (konfigurace `.xml`, nebo soubor `.idml`), `idml`
 (šablona IDML ke konfiguraci; přepíše `idc:template/@idml`), `parameters`, `output-path`, `validate`,

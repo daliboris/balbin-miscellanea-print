@@ -330,3 +330,21 @@
   of its estimated pages. The same would have emptied the first page of the text in the default
   one-story mode. All 11
   tests pass in Morgana 1.9; the two changed tests also in Calabash 3.1.0.
+
+## 2026-11-29 – No-break spaces after one-letter words
+
+- **Request:** a separate step that replaces the ordinary spaces after one-letter conjunctions and
+  prepositions (a, i, k, o, s, u, v, z) with no-break spaces in the Czech text of an IDML.
+- **What:** new library step `xidml:add-nonbreaking-spaces` (IDML zip → IDML zip) in
+  `src/xproc/idml-library.xpl`, stylesheet `src/xslt/idml-nonbreaking-spaces.xsl`, pipeline
+  `src/xproc/add-nonbreaking-spaces.xpl` (options `input-path`, default `result/balbin-miscellanea.idml`,
+  `output-path`, default `result/balbin-miscellanea-nbsp.idml`, `languages`, `default-language`,
+  `letters`), test `src/tests/xidml-nonbreaking-spaces.xml`, section in `src/README.md`. Only text whose
+  language (`AppliedLanguage` of the style ranges or, inherited along `BasedOn`, of their styles) is in
+  `languages` (default `$ID/Czech`) changes; words split between elements (style ranges, index markers)
+  are recognised; attributes and the entries other than the stories stay as they are.
+- **Why:** a step of its own works on any IDML, also one saved from InDesign or produced by
+  `create-idml-document.xpl`, and leaves the generator's output unchanged unless asked for. On the sample
+  `result/balbin-miscellanea.idml` it adds 431 no-break spaces, the same in Morgana 1.9 and Calabash
+  3.1.0; nothing but U+0020 → U+00A0 inside `Content` changes, and the other entries of the zip are
+  byte-identical, in the same order. The new test passes in both processors.
