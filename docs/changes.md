@@ -364,3 +364,22 @@
   no-break spaces), in Morgana 1.9 and Calabash 3.1.0; the other parts do not change, and the stories of
   `format=stories` equal those of the IDML. The new test, `xidml-nonbreaking-spaces.xml` and
   `xidml-create-template.xml` pass in both processors.
+
+## 2026-11-30 – Git repository; local files; whitespace
+
+- **Request:** commit the work to the public repository `daliboris/balbin-miscellanea-print`, keep
+  local files and the information about them out of it, set the line endings of scripts, fix what
+  `git diff --check` reports.
+- **What:**
+  - the folder became a clone of the repository (branch `main` on top of its initial commit with
+    `LICENSE` and `README.md`); `CLAUDE.md` describes it instead of "not a git repository";
+  - `.gitignore`: `local.*` and `CLAUDE.local*.md`; files that must stay out of the public repository
+    are named so, and what the public documentation said about them moved into `local.*` counterparts
+    of `src/README.md`, `docs/changes.md` and `docs/gotchas.md` and into `CLAUDE.local.md` (loaded by
+    Claude Code); the debugging dumps `src/xproc/xidml-*.xml` were deleted;
+  - `.gitattributes`: `*.sh text eol=lf`, `*.ps1 text eol=crlf`;
+  - trailing whitespace removed in `src/xproc/create-idml-template.xpl` and
+    `src/xslt/tei/balbin-to-content.xsl`; `src/xproc/config.xml` (adapted from the sample configuration
+    of Morgana) keeps its trailing spaces.
+- **Why:** the repository is public. With `core.autocrlf=true` a checkout on Windows would give the
+  shell scripts CRLF, which Git Bash cannot run. All 12 public tests pass in Morgana 1.9.

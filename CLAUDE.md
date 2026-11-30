@@ -11,7 +11,10 @@ pipeline typesets a source document (TEI of the *Miscellanea*) into a new IDML: 
 to the content vocabulary, and the template is a configuration, an existing `.idml`, or both. Everything
 lives in `src/`; `src/README.md` (Czech) is the user-level reference for the config and content
 vocabulary. Sibling folders of this one (`../balbin-miscellanea-edition`, `../balbin-miscellanea-web-*`)
-are separate projects. Not a git repository at the moment.
+are separate projects. Public git repository `git@github.com:daliboris/balbin-miscellanea-print.git`
+(branch `main`). Files named `local.*` (and `CLAUDE.local*.md`) are ignored: whatever must not reach the
+public repository (local configurations, their tests, notes) goes there, not into the public files;
+`.gitattributes` keeps `*.sh` LF and `*.ps1` CRLF.
 
 ## Running
 

@@ -1,4 +1,4 @@
-<!-- source-version: 2026-11-30T18:37:01 -->
+<!-- source-version: 2026-11-30T18:51:05 -->
 # Změny
 
 ## 2026-11-25 – Oprava `err:XC0120` z `p:archive-manifest`
@@ -364,3 +364,22 @@
   bez ní a prohnané `add-nonbreaking-spaces.xpl` (431 pevných mezer), v Morganě 1.9 i Calabashi 3.1.0;
   ostatní části se nemění a příběhy z `format=stories` se shodují s příběhy v IDML. Nový test,
   `xidml-nonbreaking-spaces.xml` a `xidml-create-template.xml` procházejí v obou procesorech.
+
+## 2026-11-30 – Git repozitář; lokální soubory; bílé znaky
+
+- **Požadavek:** commitnout práci do veřejného repozitáře `daliboris/balbin-miscellanea-print`, lokální
+  soubory a informace o nich do něj nepustit, nastavit konce řádků skriptů, opravit to, co hlásí
+  `git diff --check`.
+- **Co:**
+  - ze složky se stal klon repozitáře (větev `main` nad jeho úvodním commitem s `LICENSE`
+    a `README.md`); `CLAUDE.md` to popisuje místo „není git repozitář“;
+  - `.gitignore`: `local.*` a `CLAUDE.local*.md`; soubory, které musí zůstat mimo veřejný repozitář, se
+    tak jmenují, a co o nich říkala veřejná dokumentace, se přesunulo do protějšků `local.*`
+    k `src/README.md`, `docs/changes.md` a `docs/gotchas.md` a do `CLAUDE.local.md` (načítá ho Claude
+    Code); ladicí výpisy `src/xproc/xidml-*.xml` byly smazány;
+  - `.gitattributes`: `*.sh text eol=lf`, `*.ps1 text eol=crlf`;
+  - odstraněny mezery na konci řádků v `src/xproc/create-idml-template.xpl`
+    a `src/xslt/tei/balbin-to-content.xsl`; `src/xproc/config.xml` (upravená ukázková konfigurace
+    Morgany) si je ponechává.
+- **Proč:** repozitář je veřejný. S `core.autocrlf=true` by checkout na Windows dal skriptům pro shell
+  CRLF a Git Bash by je nespustil. Všech 12 veřejných testů prochází v Morganě 1.9.

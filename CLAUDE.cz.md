@@ -1,4 +1,4 @@
-<!-- source-version: 2026-11-30T18:37:01 -->
+<!-- source-version: 2026-11-30T18:50:42 -->
 # CLAUDE.md
 
 Tento soubor poskytuje pokyny pro Claude Code (claude.ai/code) při práci s kódem v tomto repozitáři.
@@ -12,7 +12,10 @@ pipeline vysází zdrojový dokument (TEI *Miscellaneí*) do nového IDML: XSLT 
 obsahu a šablonou je konfigurace, existující `.idml`, nebo obojí. Vše je v `src/`; `src/README.md`
 je uživatelská referenční příručka slovníku konfigurace a obsahu. Sourozenecké složky
 (`../balbin-miscellanea-edition`, `../balbin-miscellanea-web-*`) jsou samostatné projekty.
-Momentálně to není git repozitář.
+Veřejný git repozitář `git@github.com:daliboris/balbin-miscellanea-print.git` (větev `main`). Soubory
+`local.*` (a `CLAUDE.local*.md`) se ignorují: co se nesmí dostat do veřejného repozitáře (lokální
+konfigurace, jejich testy, poznámky), patří do nich, ne do veřejných souborů;
+`.gitattributes` drží `*.sh` s LF a `*.ps1` s CRLF.
 
 ## Spuštění
 
