@@ -59,6 +59,7 @@
          <s:assert test="every $s in tokenize($dm/@StoryList) satisfies $s = $story-ids">StoryList refers to a missing story.</s:assert>
          <s:assert test="count($dm/Section) = 1 and $dm/Section/@PageStart = $pages[1]/@Self">The numbering section does not start on the first page.</s:assert>
          <s:assert test="count($dm/Index) = 1">Expected one Index in designmap.xml.</s:assert>
+         <s:assert test="$dm/Index &lt;&lt; $dm/(idPkg:BackingStory | idPkg:Story)[1]">The Index must precede the stories in designmap.xml (InDesign drops markers of topics it has not read yet).</s:assert>
          <s:assert test="every $m in $pages/@AppliedMaster[. != 'n'] satisfies $m = $parts//MasterSpread/@Self">A page refers to an unknown master.</s:assert>
          <s:assert test="every $f in $parts//@OverriddenMasterPageItem satisfies $f = $parts//MasterSpread//TextFrame/@Self">A frame overrides an unknown master item.</s:assert>
          <s:assert test="every $s in $parts//TextFrame/@ParentStory satisfies $s = $story-ids">A text frame refers to a missing story.</s:assert>

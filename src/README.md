@@ -305,5 +305,7 @@ Pro jiné TEI stačí napsat vlastní XSLT, které vytvoří `ict:content` se st
   spouští se, až je text hotový, a znovu po každé změně, která text posune (vrátí nejdřív původní
   polohy). Ohlásí stránky, kde marginálii zastavil spodní okraj sloupce. Styl objektu marginálií
   a mezera jsou na začátku skriptu.
-- **Rejstříky:** Rozvržení › Rejstřík › Generovat (nahradit stávající), bez záhlaví oddílů;
-  úroveň 1 = `Rejstřík – nadpis`, úroveň 2 = `Rejstřík 1`, úroveň 3 = `Rejstřík 2`.
+- **Rejstříky:** Okno › Text a tabulky › Rejstřík, v nabídce panelu Generovat rejstřík… (Nahradit
+  existující rejstřík), bez nadpisů oddílů rejstříku; úroveň 1 = `Rejstřík – nadpis`, úroveň 2 =
+  `Rejstřík 1`, úroveň 3 = `Rejstřík 2`. Poprvé zástupná sazba rejstříku nahradit nejde: smazat její text
+  (Ctrl+A v rámečku rejstříku, Delete) a vygenerovaný rejstřík umístit kliknutím do prvního rámečku.

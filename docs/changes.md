@@ -412,3 +412,16 @@
 - **Why:** InDesign applies the marker style only when a footnote is inserted, not when it reads an
   IDML, and `MarkerPositioning` alone did not make the references superscript (see `gotchas.md`). With
   the superscript marker style they are superscript in InDesign 21.6.
+
+## 2026-12-14 – Index markers survive opening the IDML in InDesign
+
+- **Request:** in a longer document the page numbers in the indexes did not match the occurrences, and
+  the index could not be regenerated in InDesign (Replace Existing Index disabled, nothing under
+  Reference in the Index panel).
+- **What:** `designmap.xml` lists the `Index` with its topics before `BackingStory` and the stories
+  (was after them) in both modes (`src/xslt/modules/idml-designmap.xsl`; in template mode before the
+  template's first story reference); `src/tests/xidml-create-document.xml` and
+  `src/tests/xidml-idml-template.xml` assert the order.
+- **Why:** InDesign drops index markers whose topic it has not read yet (see `gotchas.md`); the sample
+  saved from InDesign had all topics but no `PageReference`, so only the placeholder index with
+  estimated page numbers remained.

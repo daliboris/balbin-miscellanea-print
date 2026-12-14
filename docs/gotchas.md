@@ -32,6 +32,17 @@ default 72 pt). `MarkerPositioning` alone did not make the references superscrip
 (2026-12-14); the marker style itself must have `Position="Superscript"`, as in the configurations
 `balbin-B5.xml` and `edice-B5.xml`.
 
+## Index topics must precede the stories in designmap.xml
+
+InDesign reads `designmap.xml` in document order and drops every index marker (`PageReference`) whose
+`ReferencedTopic` it has not read yet, silently. The generator wrote `Index` after the story references,
+so `ukazka_ADOBE.idml` (the sample saved as IDML in InDesign 21.6) kept the topics but none of the 27
+markers: the Index panel showed the topics only under Topic, nothing under Reference, the placeholder
+index kept its estimated page numbers and Generate Index could not replace it. InDesign itself writes
+`Index` before `BackingStory` and the stories, and so does the generator since 2026-12-14 in both modes
+(the tests `xidml-create-document.xml` and `xidml-idml-template.xml` assert the order). Checked in
+InDesign: pending.
+
 ## Overridden master items in InDesign 2026
 
 A document frame that overrides a master item is recorded in `Page/@OverrideList` as pairs of ids

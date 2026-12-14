@@ -1,4 +1,4 @@
-<!-- source-version: 2026-12-14T01:35:53 -->
+<!-- source-version: 2026-12-14T02:13:29 -->
 # Úskalí
 
 ## `p:archive-manifest` po `p:archive` potřebuje `relative-to`
@@ -31,6 +31,16 @@ odkazy zůstaly s `[No character style]` a nebyly v horním indexu. Od 2026-12-1
 neznámý `RuleLength`, InDesign proto použil výchozích 72 pt). Samotný `MarkerPositioning` odkazy
 v InDesignu 21.6 do horního indexu nedostal (2026-12-14); horní index musí mít sám styl značky,
 `Position="Superscript"`, jako v konfiguracích `balbin-B5.xml` a `edice-B5.xml`.
+
+## Témata rejstříku musí v designmap.xml předcházet příběhům
+
+InDesign čte `designmap.xml` v pořadí dokumentu a bez varování zahodí každou rejstříkovou značku
+(`PageReference`), jejíž `ReferencedTopic` ještě nenačetl. Generátor zapisoval `Index` za odkazy na
+příběhy, takže `ukazka_ADOBE.idml` (ukázka uložená jako IDML v InDesignu 21.6) si ponechala témata, ale
+žádnou z 27 značek: panel Rejstřík ukazoval témata jen v režimu Téma, v režimu Odkaz nic, zástupný
+rejstřík zůstal s odhadnutými čísly stran a Generovat rejstřík ho nemohl nahradit. InDesign sám zapisuje
+`Index` před `BackingStory` a příběhy a od 2026-12-14 i generátor, v obou režimech (pořadí kontrolují testy
+`xidml-create-document.xml` a `xidml-idml-template.xml`). Ověření v InDesignu: zatím chybí.
 
 ## Přepsané objekty vzorových stran v InDesignu 2026
 

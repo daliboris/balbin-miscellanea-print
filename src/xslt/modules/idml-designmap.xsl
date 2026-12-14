@@ -47,11 +47,13 @@
         <idPkg:Spread src="{idf:spread-part(.)}" />
       </xsl:for-each>
       <xsl:call-template name="xidml:section" />
+      <!-- The index topics must precede the stories: InDesign drops index markers (PageReference)
+           whose topic it has not read yet (see docs/gotchas.md). -->
+      <xsl:call-template name="xidml:index-topics" />
       <idPkg:BackingStory src="XML/BackingStory.xml" />
       <xsl:for-each select="$stories">
         <idPkg:Story src="{idf:story-part(@id)}" />
       </xsl:for-each>
-      <xsl:call-template name="xidml:index-topics" />
     </Document>
   </xsl:template>
 
@@ -87,7 +89,7 @@
       <xd:li>document spreads, sections, the index and objects pointing into the dropped pages
         (hyperlinks, bookmarks) are removed;</xd:li>
       <xd:li>the generated spreads and their section follow the last master spread, the generated
-        stories the last story; the index topics close the document.</xd:li>
+        stories the last story; the index topics precede the first story.</xd:li>
     </xd:ul>
   </xd:desc></xd:doc>
   <xd:doc xml:lang="cs"><xd:desc>
@@ -97,7 +99,7 @@
       <xd:li>odstraní se dvojstrany dokumentu, oddíly, rejstřík a objekty odkazující do vynechaných
         stránek (hypertextové odkazy, záložky);</xd:li>
       <xd:li>vytvořené dvojstrany a jejich oddíl následují za poslední vzorovou dvojstranou, vytvořené
-        příběhy za posledním příběhem; témata rejstříku jsou na konci dokumentu.</xd:li>
+        příběhy za posledním příběhem; témata rejstříku předcházejí prvnímu příběhu.</xd:li>
     </xd:ul>
   </xd:desc></xd:doc>
   <xsl:template match="Document" mode="xidml:template-designmap">
@@ -106,9 +108,21 @@
       <xsl:attribute name="StoryList"
         select="string-join((tokenize(@StoryList)[. = $template-story-ids], $stories/@id), ' ')" />
       <xsl:apply-templates select="node()" mode="#current" />
-      <xsl:if test="empty($story-anchor)"><xsl:call-template name="xidml:story-references" /></xsl:if>
-      <xsl:call-template name="xidml:index-topics" />
+      <xsl:if test="empty($story-anchor)">
+        <xsl:call-template name="xidml:index-topics" />
+        <xsl:call-template name="xidml:story-references" />
+      </xsl:if>
     </xsl:copy>
+  </xsl:template>
+
+  <xd:doc xml:lang="en"><xd:desc><xd:p>The index topics go before the first story reference of the
+    template (InDesign drops index markers whose topic it has not read yet).</xd:p></xd:desc></xd:doc>
+  <xd:doc xml:lang="cs"><xd:desc><xd:p>Témata rejstříku se zapíší před první odkaz na příběh šablony
+    (InDesign zahodí rejstříkové značky, jejichž téma ještě nenačetl).</xd:p></xd:desc></xd:doc>
+  <xsl:template match="(idPkg:Story | idPkg:BackingStory)[empty(preceding-sibling::idPkg:Story
+    | preceding-sibling::idPkg:BackingStory)]" mode="xidml:template-designmap" priority="1">
+    <xsl:call-template name="xidml:index-topics" />
+    <xsl:next-match />
   </xsl:template>
 
   <xsl:template match="idPkg:Spread | Section | Index | Hyperlink | HyperlinkTextDestination

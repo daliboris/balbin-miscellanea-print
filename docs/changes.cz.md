@@ -1,4 +1,4 @@
-<!-- source-version: 2026-12-14T01:43:33 -->
+<!-- source-version: 2026-12-14T02:27:30 -->
 # Změny
 
 ## 2026-11-25 – Oprava `err:XC0120` z `p:archive-manifest`
@@ -411,3 +411,14 @@
 - **Proč:** InDesign přiřadí styl značky jen při vložení poznámky, ne při čtení IDML, a samotný
   `MarkerPositioning` odkazy do horního indexu nedostal (viz `gotchas.md`). Se stylem značky v horním
   indexu jsou odkazy v InDesignu 21.6 v horním indexu.
+
+## 2026-12-14 – Rejstříkové značky přežijí otevření IDML v InDesignu
+
+- **Požadavek:** v delším dokumentu nesouhlasila čísla stran v rejstřících s výskyty a rejstřík nešlo
+  v InDesignu přegenerovat (Nahradit existující rejstřík nebyl aktivní, v panelu Rejstřík v režimu Odkaz nic).
+- **Co:** `designmap.xml` uvádí `Index` s tématy před `BackingStory` a příběhy (dříve za nimi), v obou
+  režimech (`src/xslt/modules/idml-designmap.xsl`; v režimu šablony před prvním odkazem na příběh
+  šablony); pořadí kontrolují `src/tests/xidml-create-document.xml` a `src/tests/xidml-idml-template.xml`.
+- **Proč:** InDesign zahodí rejstříkové značky, jejichž téma ještě nenačetl (viz `gotchas.md`); ukázka
+  uložená z InDesignu měla všechna témata, ale žádný `PageReference`, takže zbyl jen zástupný rejstřík
+  s odhadnutými čísly stran.
