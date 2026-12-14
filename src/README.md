@@ -316,3 +316,5 @@ Pro jiné TEI stačí napsat vlastní XSLT, které vytvoří `ict:content` se st
   označená jako rejstřík InDesignu (`IndexInstanceType` v `designmap.xml`), takže ji Nahradit
   existující rejstřík nahradí hned napoprvé. Kdyby volba nebyla aktivní: smazat text zástupné sazby
   (Ctrl+A v rámečku rejstříku, Delete) a vygenerovaný rejstřík umístit kliknutím do prvního rámečku.
+  Dvojtečky v heslech (`ict:idx/@entry`, `@sub`, `@sort-as`) generátor nahrazuje znakem `∶` (U+2236),
+  protože dvě dvojtečky v názvu tématu shodí InDesign při otevírání IDML.

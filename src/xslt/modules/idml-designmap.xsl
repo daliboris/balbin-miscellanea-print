@@ -197,13 +197,15 @@
       <Index Self="uIndex">
         <xsl:for-each select="$ix/idc:index">
           <xsl:variable name="title" select="string(@title)" />
-          <Topic Self="{idf:topic-id($title)}" SortOrder="{position()}" Name="{$title}">
+          <!-- names through idf:topic-name: two colons in a topic name crash InDesign -->
+          <Topic Self="{idf:topic-id($title)}" SortOrder="{position()}" Name="{idf:topic-name($title)}">
             <xsl:for-each-group select="$content//ict:idx[@index = current()/@id]" group-by="@entry">
-              <Topic Self="{idf:topic-id(($title, current-grouping-key()))}" SortOrder="{(current-group()/@sort-as)[1]}"
-                Name="{current-grouping-key()}">
+              <Topic Self="{idf:topic-id(($title, current-grouping-key()))}"
+                SortOrder="{(current-group()/@sort-as)[1] ! idf:topic-name(.)}"
+                Name="{idf:topic-name(current-grouping-key())}">
                 <xsl:for-each-group select="current-group()[@sub]" group-by="@sub">
                   <Topic Self="{idf:topic-id(($title, @entry, current-grouping-key()))}" SortOrder=""
-                    Name="{current-grouping-key()}" />
+                    Name="{idf:topic-name(current-grouping-key())}" />
                 </xsl:for-each-group>
               </Topic>
             </xsl:for-each-group>

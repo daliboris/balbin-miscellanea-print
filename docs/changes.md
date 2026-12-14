@@ -486,3 +486,15 @@
   "z Hradce, Menhart, I." vs. sort form "Hradce, Menhart I. z"). The placeholder index sorts by
   `(@sort-as, @entry)` and the index topics carry `@sort-as` as `SortOrder`, so InDesign's Generate
   Index sorts the same way. Checked on the local sample `local.miscellanea-ukazka-00-01.xml`.
+
+## 2026-12-14 – Colons in index topic names replaced (InDesign crashed)
+
+- **Request:** InDesign crashed when opening the IDML typeset from the TEI sample; find the cause.
+- **What:** `idf:topic-name` in `src/xslt/modules/idml-functions.xsl` replaces every colon with U+2236
+  RATIO `∶`; it is applied to the names, sort orders and ids of the index topics
+  (`idml-designmap.xsl`, `idf:topic-id`, hence also `ReferencedTopic` of the markers) and to the text of
+  the placeholder index (`idml-stories.xsl`). `src/tests/xidml-create-document.xml` asserts that no
+  topic contains a colon; `src/README.md` and `docs/gotchas.md` describe it.
+- **Why:** since the index entries are the header forms of the `standOff` entities, a place has the
+  name `Jizera (Česko : řeka : dolní tok)`, and two colons in a topic name crash InDesign 21.6 (found by
+  bisecting in InDesign, see `gotchas.md`). Verified in InDesign 21.6: the regenerated sample opens.

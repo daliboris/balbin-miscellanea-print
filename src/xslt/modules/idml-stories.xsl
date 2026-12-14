@@ -317,15 +317,16 @@
     <xsl:variable name="collation" select="string(($ix/@collation, 'http://www.w3.org/2005/xpath-functions/collation/codepoint')[1])" />
     <xsl:for-each select="$ix/idc:index">
       <xsl:variable name="markers" select="$content//ict:idx[@index = current()/@id]" />
-      <xsl:sequence select="idf:psr($ix/@heading-style, idf:csr($NOCS, idf:content(@title)))" />
+      <!-- texts as the topic names (idf:topic-name), so the placeholder matches the generated index -->
+      <xsl:sequence select="idf:psr($ix/@heading-style, idf:csr($NOCS, idf:content(idf:topic-name(@title))))" />
       <xsl:for-each-group select="$markers" group-by="@entry">
         <xsl:sort select="(@sort-as, @entry)[1]" collation="{$collation}" />
         <xsl:sequence select="idf:psr($ix/@level1-style,
-          (idf:csr($NOCS, idf:content(current-grouping-key())), idf:page-list(current-group()[not(@sub)])))" />
+          (idf:csr($NOCS, idf:content(idf:topic-name(current-grouping-key()))), idf:page-list(current-group()[not(@sub)])))" />
         <xsl:for-each-group select="current-group()[@sub]" group-by="@sub">
           <xsl:sort select="current-grouping-key()" collation="{$collation}" />
           <xsl:sequence select="idf:psr(($ix/@level2-style, $ix/@level1-style)[1],
-            (idf:csr($NOCS, idf:content(current-grouping-key())), idf:page-list(current-group())))" />
+            (idf:csr($NOCS, idf:content(idf:topic-name(current-grouping-key()))), idf:page-list(current-group())))" />
         </xsl:for-each-group>
       </xsl:for-each-group>
     </xsl:for-each>

@@ -1,4 +1,4 @@
-<!-- source-version: 2026-12-14T03:47:39 -->
+<!-- source-version: 2026-12-14T10:27:28 -->
 # Změny
 
 ## 2026-11-25 – Oprava `err:XC0120` z `p:archive-manifest`
@@ -480,3 +480,15 @@
   „z Hradce, Menhart, I.“ proti řadicí podobě „Hradce, Menhart I. z“). Zástupný rejstřík řadí podle
   `(@sort-as, @entry)` a témata rejstříku nesou `@sort-as` jako `SortOrder`, takže Generovat rejstřík
   v InDesignu řadí stejně. Ověřeno na místní ukázce `local.miscellanea-ukazka-00-01.xml`.
+
+## 2026-12-14 – Dvojtečky v názvech témat rejstříku nahrazeny (InDesign padal)
+
+- **Požadavek:** InDesign padal při otevírání IDML vysázeného z ukázky TEI; najít příčinu.
+- **Co:** `idf:topic-name` v `src/xslt/modules/idml-functions.xsl` nahrazuje každou dvojtečku znakem
+  U+2236 RATIO `∶`; použije se na názvy, řadicí klíče a identifikátory témat rejstříku
+  (`idml-designmap.xsl`, `idf:topic-id`, tedy i `ReferencedTopic` značek) a na text zástupného
+  rejstříku (`idml-stories.xsl`). `src/tests/xidml-create-document.xml` ověřuje, že žádné téma dvojtečku
+  neobsahuje; popsáno v `src/README.md` a `docs/gotchas.md`.
+- **Proč:** od chvíle, kdy jsou hesly rejstříku hlavičkové podoby entit ze `standOff`, má jedno místo
+  název `Jizera (Česko : řeka : dolní tok)` a dvě dvojtečky v názvu tématu shodí InDesign 21.6 (zjištěno
+  půlením v InDesignu, viz `gotchas.md`). Ověřeno v InDesignu 21.6: znovu vygenerovaná ukázka se otevře.

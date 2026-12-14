@@ -43,6 +43,18 @@ index kept its estimated page numbers and Generate Index could not replace it. I
 (the tests `xidml-create-document.xml` and `xidml-idml-template.xml` assert the order); verified
 in InDesign 21.6 on 2026-12-14: the Reference view lists the entries with their page numbers.
 
+## Two colons in an index topic name crash InDesign
+
+InDesign 21.6 crashes while opening an IDML whose index topic (`Topic/@Name`, with the same text in
+`@Self` and the `ReferencedTopic` of its markers) contains two colons, e.g. the header form of a place
+from the authority file `Jizera (Česko : řeka : dolní tok)`. Topics with one colon (`Vltava (Česko :
+řeka)`, `Kategorie:Břežská knížata`) open, and so does the same topic with the second colon replaced.
+Found on 2026-12-14 by bisecting the TEI sample in InDesign (no-break spaces, a leading comma and the
+placeholder index were ruled out). It was not checked whether InDesign takes a single colon as a level
+separator. The generator therefore replaces every colon in topic names, sort orders and the placeholder
+index by U+2236 RATIO `∶` (`idf:topic-name`), which looks the same; the generated index shows `∶`, so a
+text search for `:` does not find it there. Verified in InDesign 21.6: the regenerated sample opens.
+
 ## Generate Index replaces only a story marked as InDesign's index
 
 InDesign knows which story holds its generated index from

@@ -1,4 +1,4 @@
-<!-- source-version: 2026-12-14T03:20:38 -->
+<!-- source-version: 2026-12-14T10:27:28 -->
 # Úskalí
 
 ## `p:archive-manifest` po `p:archive` potřebuje `relative-to`
@@ -41,6 +41,18 @@ příběhy, takže `ukazka_ADOBE.idml` (ukázka uložená jako IDML v InDesignu 
 rejstřík zůstal s odhadnutými čísly stran a Generovat rejstřík ho nemohl nahradit. InDesign sám zapisuje
 `Index` před `BackingStory` a příběhy a od 2026-12-14 i generátor, v obou režimech (pořadí kontrolují testy
 `xidml-create-document.xml` a `xidml-idml-template.xml`); ověřeno v InDesignu 21.6 dne 2026-12-14: režim Odkaz ukazuje hesla s čísly stran.
+
+## Dvě dvojtečky v názvu tématu rejstříku shodí InDesign
+
+InDesign 21.6 spadne při otevírání IDML, jehož téma rejstříku (`Topic/@Name`, se stejným textem v
+`@Self` a v `ReferencedTopic` jeho značek) obsahuje dvě dvojtečky, např. hlavičková podoba místa
+z autoritního souboru `Jizera (Česko : řeka : dolní tok)`. Témata s jednou dvojtečkou (`Vltava (Česko :
+řeka)`, `Kategorie:Břežská knížata`) se otevřou, stejně jako totéž téma s nahrazenou druhou dvojtečkou.
+Zjištěno 2026-12-14 půlením ukázky TEI v InDesignu (nezlomitelné mezery, úvodní čárka i zástupný
+rejstřík byly vyloučeny). Neověřovalo se, zda InDesign bere jednu dvojtečku jako oddělovač úrovní.
+Generátor proto nahrazuje každou dvojtečku v názvech témat, řadicích klíčích a v zástupném rejstříku
+znakem U+2236 RATIO `∶` (`idf:topic-name`), který vypadá stejně; vygenerovaný rejstřík ukazuje `∶`,
+takže ho tam hledání textu `:` nenajde. Ověřeno v InDesignu 21.6: znovu vygenerovaná ukázka se otevře.
 
 ## Generovat rejstřík nahradí jen příběh označený jako rejstřík InDesignu
 

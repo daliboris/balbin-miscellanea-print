@@ -79,9 +79,27 @@
     <xsl:sequence select="'uStMarg' || count($marg/preceding::ict:marg) + 1" />
   </xsl:function>
 
+  <xd:doc xml:lang="en"><xd:desc><xd:p>The name of an index topic (also its sort order and the text of the
+    placeholder index): every colon replaced by U+2236 RATIO, which looks the same. InDesign 21.6 crashes
+    when it opens an IDML whose topic name has two colons, e.g. <xd:i>Jizera (Česko : řeka : dolní
+    tok)</xd:i> (see <xd:i>docs/gotchas.md</xd:i>).</xd:p></xd:desc>
+    <xd:param name="name">An index title, entry, subentry or sort key.</xd:param>
+    <xd:return>The name without colons.</xd:return></xd:doc>
+  <xd:doc xml:lang="cs"><xd:desc><xd:p>Název tématu rejstříku (také jeho řadicí klíč a text zástupného
+    rejstříku): každá dvojtečka nahrazená znakem U+2236 RATIO, který vypadá stejně. InDesign 21.6 spadne
+    při otevření IDML, jehož téma má v názvu dvě dvojtečky, např. <xd:i>Jizera (Česko : řeka : dolní
+    tok)</xd:i> (viz <xd:i>docs/gotchas.md</xd:i>).</xd:p></xd:desc>
+    <xd:param name="name">Název rejstříku, heslo, podheslo nebo řadicí klíč.</xd:param>
+    <xd:return>Název bez dvojteček.</xd:return></xd:doc>
+  <xsl:function name="idf:topic-name" as="xs:string">
+    <xsl:param name="name" as="xs:string?" />
+    <xsl:sequence select="translate(string($name), ':', '&#x2236;')" />
+  </xsl:function>
+
+  <!-- the path elements are the raw names; idf:topic-name keeps Self in step with Name -->
   <xsl:function name="idf:topic-id" as="xs:string">
     <xsl:param name="path" as="xs:string*" />
-    <xsl:sequence select="string-join(('uIndex', $path ! ('Topicn' || .)), '')" />
+    <xsl:sequence select="string-join(('uIndex', $path ! ('Topicn' || idf:topic-name(.))), '')" />
   </xsl:function>
 
   <!-- ===== geometrie ===== -->
