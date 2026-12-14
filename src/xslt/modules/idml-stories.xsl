@@ -194,17 +194,29 @@
     if ($config/idc:footnotes/@number-style) then idf:style-ref('CharacterStyle', $config/idc:footnotes/@number-style)
     else $NOCS" />
 
+  <xd:doc xml:lang="en"><xd:desc><xd:p>Character style of the footnote reference in the text
+    (<xd:i>idc:footnotes/@marker-style</xd:i>), else the one of the footnote options of the IDML template,
+    else no character style. InDesign applies this style to the reference when a footnote is inserted, but
+    not when it reads an IDML, so the story carries it.</xd:p></xd:desc></xd:doc>
+  <xd:doc xml:lang="cs"><xd:desc><xd:p>Znakový styl odkazu na poznámku v textu
+    (<xd:i>idc:footnotes/@marker-style</xd:i>), jinak styl z nastavení poznámek šablony IDML, jinak žádný
+    znakový styl. InDesign tento styl přiřadí odkazu při vložení poznámky, ne však při čtení IDML, proto ho
+    nese příběh.</xd:p></xd:desc></xd:doc>
+  <xsl:variable name="footnote-marker-style" as="xs:string" select="
+    if ($config/idc:footnotes/@marker-style) then idf:style-ref('CharacterStyle', $config/idc:footnotes/@marker-style)
+    else string(($idml-prefs/FootnoteOption/@FootnoteMarkerStyle, $NOCS)[1])" />
+
   <xd:doc xml:lang="en"><xd:desc><xd:p>A footnote. Its content is either inline (one paragraph) or a
     sequence of <xd:i>ict:p</xd:i> (several paragraphs; <xd:i>@style</xd:i> overrides the footnote style).
-    The footnote number (character style <xd:i>$footnote-number-style</xd:i>) and a tab start the first
-    paragraph.</xd:p></xd:desc></xd:doc>
+    The reference in the text gets <xd:i>$footnote-marker-style</xd:i>; the footnote number (character
+    style <xd:i>$footnote-number-style</xd:i>) and a tab start the first paragraph.</xd:p></xd:desc></xd:doc>
   <xd:doc xml:lang="cs"><xd:desc><xd:p>Poznámka pod čarou. Obsahuje buď řádkové prvky (jeden odstavec),
     nebo posloupnost <xd:i>ict:p</xd:i> (více odstavců; <xd:i>@style</xd:i> nahradí styl poznámky).
-    Číslo poznámky (znakový styl <xd:i>$footnote-number-style</xd:i>) a tabulátor zahajují první
-    odstavec.</xd:p></xd:desc></xd:doc>
+    Odkaz v textu dostane <xd:i>$footnote-marker-style</xd:i>; číslo poznámky (znakový styl
+    <xd:i>$footnote-number-style</xd:i>) a tabulátor zahajují první odstavec.</xd:p></xd:desc></xd:doc>
   <xsl:template match="ict:fn" mode="xidml:inline">
     <xsl:variable name="paragraphs" select="if (ict:p) then ict:p else ." />
-    <CharacterStyleRange AppliedCharacterStyle="{$NOCS}">
+    <CharacterStyleRange AppliedCharacterStyle="{$footnote-marker-style}">
       <Footnote>
         <xsl:for-each select="$paragraphs">
           <ParagraphStyleRange AppliedParagraphStyle="{if (self::ict:p[@style])

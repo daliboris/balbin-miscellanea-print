@@ -21,6 +21,17 @@ with smart text reflow, marginalia, footnotes and index markers removed. InDesig
 `PagesPerDocument="1"`, and so does the generator now, in both modes (verified 2026-12-14 from
 `ukazka_ADOBE.idml`, a generated IDML opened and saved as IDML in InDesign 21.6).
 
+## Footnote references need the marker style in the story
+
+InDesign applies `FootnoteOption/@FootnoteMarkerStyle` to a reference when a footnote is inserted, not
+when it reads an IDML; the references kept `[No character style]` and were not superscript. Since
+2026-12-14 the `CharacterStyleRange` around `Footnote` carries the marker style and `FootnoteOption`
+says `MarkerPositioning` `SuperscriptMarker` (in `Properties`, as InDesign writes it). The length of the
+rule above footnotes is `RuleWidth` (the generator wrote the unknown `RuleLength`, so InDesign used its
+default 72 pt). `MarkerPositioning` alone did not make the references superscript in InDesign 21.6
+(2026-12-14); the marker style itself must have `Position="Superscript"`, as in the configurations
+`balbin-B5.xml` and `edice-B5.xml`.
+
 ## Overridden master items in InDesign 2026
 
 A document frame that overrides a master item is recorded in `Page/@OverrideList` as pairs of ids

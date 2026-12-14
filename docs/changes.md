@@ -399,3 +399,16 @@
   primary text frames, marginalia, footnotes and index markers, which all failed the same way, and by
   the sample saved as IDML in InDesign. The regenerated sample and the full document open in InDesign
   21.6 with the text from page 1. `xidml-idml-template.xml` passes in Morgana 1.9.
+
+## 2026-12-14 – Superscript footnote references in InDesign
+
+- **Request:** footnote references in the text were not superscript in InDesign 21.6.
+- **What:** the `CharacterStyleRange` around `Footnote` carries the marker style
+  (`idc:footnotes/@marker-style`, else the template's `FootnoteMarkerStyle`; `$footnote-marker-style` in
+  `src/xslt/modules/idml-stories.xsl`); `FootnoteOption` gets `MarkerPositioning` `SuperscriptMarker`
+  and `RuleWidth` instead of the unknown `RuleLength`; the marker style `Značka poznámky` of
+  `src/config/balbin-B5.xml` and `src/config/edice-B5.xml` gets `Position="Superscript"`, noted in
+  `src/README.md`.
+- **Why:** InDesign applies the marker style only when a footnote is inserted, not when it reads an
+  IDML, and `MarkerPositioning` alone did not make the references superscript (see `gotchas.md`). With
+  the superscript marker style they are superscript in InDesign 21.6.

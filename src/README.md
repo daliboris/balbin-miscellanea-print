@@ -187,7 +187,8 @@ archivu) se potlačí (zobrazí ho `-ShowManifest` / `-m`).
   `paragraph-style`); může jich být víc: jedny bez `id` (výchozí) a další s `id`, na které odkazuje
   `ict:marg/@marginalia`. `side="outside"` (výchozí) = vnější okraj, `side="inside"` = vnitřní okraj
   (u hřbetu). Každé marginálie mají vlastní styl objektu.
-- `idc:footnotes` – poznámky pod čarou: `marker-style` (znakový styl odkazu v textu), `text-style`
+- `idc:footnotes` – poznámky pod čarou: `marker-style` (znakový styl odkazu v textu; aby byl odkaz
+  v InDesignu v horním indexu, musí ho mít sám styl, `Position="Superscript"`), `text-style`
   (odstavcový styl poznámky), `number-style` (volitelný znakový styl čísla na začátku textu poznámky,
   např. horní index jako odkaz v textu; bez něj číslo nemá znakový styl), linka a mezery.
 - `idc:indexes` – každý `idc:index` je téma 1. úrovně (kategorie) jediného rejstříku InDesignu.

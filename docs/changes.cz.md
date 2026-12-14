@@ -399,3 +399,15 @@
   marginálií, poznámek a rejstříkových značek, které všechny selhaly stejně, a z ukázky uložené
   v InDesignu jako IDML. Znovu vygenerovaná ukázka i celý dokument se v InDesignu 21.6 otevřou s textem
   od strany 1. `xidml-idml-template.xml` projde v Morgana 1.9.
+
+## 2026-12-14 – Odkazy na poznámky v horním indexu v InDesignu
+
+- **Požadavek:** odkazy na poznámky v textu nebyly v InDesignu 21.6 v horním indexu.
+- **Co:** `CharacterStyleRange` kolem `Footnote` nese styl značky (`idc:footnotes/@marker-style`, jinak
+  `FootnoteMarkerStyle` šablony; `$footnote-marker-style` v `src/xslt/modules/idml-stories.xsl`);
+  `FootnoteOption` má `MarkerPositioning` `SuperscriptMarker` a `RuleWidth` místo neznámého
+  `RuleLength`; styl značky `Značka poznámky` v `src/config/balbin-B5.xml` a `src/config/edice-B5.xml`
+  dostal `Position="Superscript"`, poznámka v `src/README.md`.
+- **Proč:** InDesign přiřadí styl značky jen při vložení poznámky, ne při čtení IDML, a samotný
+  `MarkerPositioning` odkazy do horního indexu nedostal (viz `gotchas.md`). Se stylem značky v horním
+  indexu jsou odkazy v InDesignu 21.6 v horním indexu.

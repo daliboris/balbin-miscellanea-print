@@ -319,8 +319,14 @@
         <FootnoteOption FootnoteMarkerStyle="CharacterStyle/{$fn/@marker-style}"
           FootnoteTextStyle="ParagraphStyle/{$fn/@text-style}" RuleOn="{($fn/@rule, 'true')[1]}"
           RuleLineWeight="{idf:pt(($fn/@rule-weight, '0.5pt')[1])}"
-          RuleLength="{idf:pt(($fn/@rule-length, '20mm')[1])}"
-          SpaceBetween="{idf:pt(($fn/@space-between, '0')[1])}" Spacer="{idf:pt(($fn/@spacer, '0')[1])}" />
+          RuleWidth="{idf:pt(($fn/@rule-length, '20mm')[1])}"
+          SpaceBetween="{idf:pt(($fn/@space-between, '0')[1])}" Spacer="{idf:pt(($fn/@spacer, '0')[1])}">
+          <!-- the reference in the text is superscript (InDesign's "Apply Superscript"); written out,
+               since a missing value need not mean the default when InDesign reads an IDML -->
+          <Properties>
+            <MarkerPositioning type="enumeration">SuperscriptMarker</MarkerPositioning>
+          </Properties>
+        </FootnoteOption>
       </xsl:if>
       <ViewPreference HorizontalMeasurementUnits="{($d/@units, 'Millimeters')[1]}"
         VerticalMeasurementUnits="{($d/@units, 'Millimeters')[1]}" />

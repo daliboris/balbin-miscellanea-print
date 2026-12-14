@@ -120,7 +120,7 @@
       Justification="LeftAlign" />
     <idc:paragraph name="Rejstřík 2" based-on="Rejstřík 1" LeftIndent="20pt" />
 
-    <idc:character name="Značka poznámky" />
+    <idc:character name="Značka poznámky" Position="Superscript" />
     <!-- footnote number at the start of the footnote text, superscript like the reference in the text -->
     <idc:character name="Číslo poznámky" Position="Superscript" />
     <idc:character name="Kurzíva" shortcut="i" FontStyle="Italic" />

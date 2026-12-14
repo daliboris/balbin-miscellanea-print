@@ -22,6 +22,16 @@ přeformátování, marginálií, poznámek a rejstříkových značek. InDesign
 `PagesPerDocument="1"` a nyní i generátor, v obou režimech (ověřeno 2026-12-14 na `ukazka_ADOBE.idml`,
 vygenerovaném IDML otevřeném a uloženém jako IDML v InDesignu 21.6).
 
+## Odkazy na poznámky potřebují v příběhu styl značky
+
+InDesign přiřadí odkazu `FootnoteOption/@FootnoteMarkerStyle` při vložení poznámky, ne při čtení IDML;
+odkazy zůstaly s `[No character style]` a nebyly v horním indexu. Od 2026-12-14 nese styl značky
+`CharacterStyleRange` kolem `Footnote` a `FootnoteOption` uvádí `MarkerPositioning` `SuperscriptMarker`
+(v `Properties`, jak ho zapisuje InDesign). Délka linky nad poznámkami je `RuleWidth` (generátor zapisoval
+neznámý `RuleLength`, InDesign proto použil výchozích 72 pt). Samotný `MarkerPositioning` odkazy
+v InDesignu 21.6 do horního indexu nedostal (2026-12-14); horní index musí mít sám styl značky,
+`Position="Superscript"`, jako v konfiguracích `balbin-B5.xml` a `edice-B5.xml`.
+
 ## Přepsané objekty vzorových stran v InDesignu 2026
 
 Rámeček dokumentu, který přepisuje objekt vzorové strany, je zapsán v `Page/@OverrideList` jako dvojice
