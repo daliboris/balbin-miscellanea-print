@@ -11,6 +11,24 @@ Pass `relative-to` explicitly: `create-idml-template.xpl` uses the output URI,
 `tests/xidml-create-template.xml` uses `static-base-uri()`. Entry `href`s are resolved against it
 (e.g. `…/result/Stories/…` next to the `.idml`); they are informative only, the tests check `@name`.
 
+## `PagesPerDocument` adds blank pages before the spreads
+
+InDesign does not read `DocumentPreference/@PagesPerDocument` as the page count of the IDML: it first
+creates that many pages with the default master and appends the spreads of the IDML after them. With
+`PagesPerDocument="174"` (the generator wrote `count($pages)` until 2026-12-14) InDesign 21.6 opened the
+document with 173 blank pages and the text from page 174 on; a 15-page sample got 14 blank pages, also
+with smart text reflow, marginalia, footnotes and index markers removed. InDesign itself writes
+`PagesPerDocument="1"`, and so does the generator now, in both modes (verified 2026-12-14 from
+`ukazka_ADOBE.idml`, a generated IDML opened and saved as IDML in InDesign 21.6).
+
+## Overridden master items in InDesign 2026
+
+A document frame that overrides a master item is recorded in `Page/@OverrideList` as pairs of ids
+(`OverrideList="<master item> <document item> …"`); InDesign 21.6 writes no `OverriddenMasterPageItem`
+on the frame. Frames that InDesign adds by smart text reflow are no overrides at all. Since 2026-12-14
+the generator writes plain frames (copies of the master's primary text frame) and an empty
+`OverrideList`; InDesign threads and fills them (checked with `ukazka_ADOBE.idml`).
+
 ## IDML output is not verified in InDesign
 
 There is no InDesign on this machine. The TEI pipeline and the IDML template mode were checked
@@ -21,8 +39,8 @@ Unverified assumptions:
 
 - `TextPreference` attributes for smart text reflow (`SmartTextReflow`, `AddPages="EndOfStory"`,
   `LimitToMasterTextFrames`, `PreserveFacingPageSpreads`, `DeleteEmptyPages`) are taken from the
-  InDesign scripting DOM; whether InDesign reflows right after opening the IDML, or only after the
-  text is edited, is not known.
+  InDesign scripting DOM. InDesign 21.6 reflows right after opening the IDML (pages added at the end of
+  an overflowing story; 2026-12-14).
 - Page estimation (`idc:pagination`) is a character count; the defaults (2800 characters per page,
   footnotes weighted 0.6) are a guess for B5 with 10.5/13 pt type and were not calibrated (the guess was
   made for Minion Pro; Libertinus Serif, the default since 2026-11-28, sets slightly wider). Index pages

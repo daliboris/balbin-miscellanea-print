@@ -255,13 +255,18 @@
     </xsl:choose>
   </xsl:template>
 
-  <xd:doc xml:lang="en"><xd:desc><xd:p>Preferences of an IDML template: the page count is updated and
+  <xd:doc xml:lang="en"><xd:desc><xd:p>Preferences of an IDML template: the page count is set to 1 and
     the smart text reflow settings of the configuration (<xd:i>idc:pagination/@smart-reflow</xd:i>) are
-    applied.</xd:p></xd:desc></xd:doc>
-  <xd:doc xml:lang="cs"><xd:desc><xd:p>Předvolby šablony IDML: upraví se počet stran a použije se nastavení
-    inteligentního přeformátování textu z konfigurace (<xd:i>idc:pagination/@smart-reflow</xd:i>).</xd:p></xd:desc></xd:doc>
+    applied. <xd:i>PagesPerDocument</xd:i> is not the number of pages of the document: InDesign first
+    creates that many pages with the default master and appends the spreads of the IDML after them, so
+    any value above 1 adds blank pages at the start (see docs/gotchas.md). InDesign itself writes 1.</xd:p></xd:desc></xd:doc>
+  <xd:doc xml:lang="cs"><xd:desc><xd:p>Předvolby šablony IDML: počet stran se nastaví na 1 a použije se
+    nastavení inteligentního přeformátování textu z konfigurace (<xd:i>idc:pagination/@smart-reflow</xd:i>).
+    <xd:i>PagesPerDocument</xd:i> není počet stran dokumentu: InDesign nejprve vytvoří tolik stran
+    s výchozí vzorovou stranou a dvojstrany z IDML připojí za ně, takže každá hodnota nad 1 přidá na
+    začátek prázdné strany (viz docs/gotchas.md). InDesign sám zapisuje 1.</xd:p></xd:desc></xd:doc>
   <xsl:template match="DocumentPreference/@PagesPerDocument" mode="xidml:template-preferences">
-    <xsl:attribute name="PagesPerDocument" select="count($pages)" />
+    <xsl:attribute name="PagesPerDocument" select="1" />
   </xsl:template>
 
   <xsl:template match="TextPreference" mode="xidml:template-preferences">
@@ -304,7 +309,8 @@
     <xsl:variable name="fn" select="$config/idc:footnotes" />
     <xsl:variable name="bleed" select="idf:pt(($d/@bleed, '0')[1])" />
     <idPkg:Preferences DOMVersion="{$dom-version}">
-      <DocumentPreference PageHeight="{$PH}" PageWidth="{$PW}" PagesPerDocument="{count($pages)}"
+      <!-- PagesPerDocument="1": InDesign adds that many blank pages before the spreads of the IDML -->
+      <DocumentPreference PageHeight="{$PH}" PageWidth="{$PW}" PagesPerDocument="1"
         FacingPages="{($d/@facing-pages, 'true')[1]}" DocumentBleedTopOffset="{$bleed}"
         DocumentBleedBottomOffset="{$bleed}" DocumentBleedInsideOrLeftOffset="0"
         DocumentBleedOutsideOrRightOffset="{$bleed}" DocumentBleedUniformSize="false"

@@ -62,7 +62,7 @@
          <s:assert test="every $m in $pages/@AppliedMaster[. != 'n'] satisfies $m = $parts//MasterSpread/@Self">A page refers to an unknown master.</s:assert>
          <s:assert test="every $f in $parts//@OverriddenMasterPageItem satisfies $f = $parts//MasterSpread//TextFrame/@Self">A frame overrides an unknown master item.</s:assert>
          <s:assert test="every $s in $parts//TextFrame/@ParentStory satisfies $s = $story-ids">A text frame refers to a missing story.</s:assert>
-         <s:assert test="$parts//DocumentPreference/@PagesPerDocument = count($pages)">PagesPerDocument does not match the pages.</s:assert>
+         <s:assert test="$parts//DocumentPreference/@PagesPerDocument = 1">PagesPerDocument is not 1 (InDesign would add blank pages before the spreads).</s:assert>
          <s:assert test="count($parts[@name = 'Resources/Styles.xml']//ParagraphStyle[@Name = 'Text']) = 1">A style of the configuration is duplicated in the template's styles.</s:assert>
        </s:rule>
      </s:pattern>

@@ -18,8 +18,7 @@
     <xsl:param name="side" as="xs:string" />
     <xsl:param name="master" as="xs:string" />
     <xsl:param name="margins" as="element(MarginPreference)?" />
-    <xsl:param name="override" as="xs:string" />
-    <Page Self="{$id}" Name="{$name}" AppliedMaster="{$master}" OverrideList="{$override}" TabOrder=""
+    <Page Self="{$id}" Name="{$name}" AppliedMaster="{$master}" OverrideList="" TabOrder=""
       MasterPageTransform="1 0 0 1 0 0" GeometricBounds="0 0 {$PH} {$PW}"
       ItemTransform="1 0 0 1 {if ($side = 'L') then -$PW else 0} {-$HY}" GridStartingPoint="TopOutside"
       UseMasterGrid="true">
@@ -73,26 +72,30 @@
     <xsl:sequence select="$thread[(idf:center-x(.) lt 0) = ($side = 'L')][1]" />
   </xsl:function>
 
-  <xd:doc xml:lang="en"><xd:desc><xd:p>A document text frame overriding a primary text frame of a master:
-    a copy of the master frame (geometry, object style, frame preferences) with its own id, story and
-    threading.</xd:p></xd:desc>
+  <xd:doc xml:lang="en"><xd:desc><xd:p>A document text frame at the place of a primary text frame of a
+    master: a copy of the master frame (geometry, object style, frame preferences) with its own id, story
+    and threading. It is a plain page item, not an override of the master frame
+    (<xd:i>OverriddenMasterPageItem</xd:i>): InDesign 2026 left such overrides empty and unthreaded and
+    poured the whole story into pages added by smart text reflow (see docs/gotchas.md).</xd:p></xd:desc>
     <xd:param name="master-frame">The primary text frame of the master.</xd:param>
     <xd:param name="frame">Map with the keys id, story, prev, next.</xd:param>
     <xd:return>The text frame.</xd:return></xd:doc>
-  <xd:doc xml:lang="cs"><xd:desc><xd:p>Textový rámeček dokumentu, který nahrazuje primární textový rámeček
+  <xd:doc xml:lang="cs"><xd:desc><xd:p>Textový rámeček dokumentu v místě primárního textového rámečku
     vzorové strany: kopie rámečku vzorové strany (geometrie, styl objektu, předvolby rámečku) s vlastním
-    identifikátorem, příběhem a zřetězením.</xd:p></xd:desc>
+    identifikátorem, příběhem a zřetězením. Je to obyčejný objekt stránky, ne přepsaný prvek vzorové
+    strany (<xd:i>OverriddenMasterPageItem</xd:i>): takto přepsané rámečky nechal InDesign 2026 prázdné a
+    nezřetězené a celý příběh nalil do stran přidaných inteligentním přeformátováním textu (viz
+    docs/gotchas.md).</xd:p></xd:desc>
     <xd:param name="master-frame">Primární textový rámeček vzorové strany.</xd:param>
     <xd:param name="frame">Mapa s klíči id, story, prev, next.</xd:param>
     <xd:return>Textový rámeček.</xd:return></xd:doc>
-  <xsl:function name="idf:override-frame" as="element(TextFrame)">
+  <xsl:function name="idf:master-frame-copy" as="element(TextFrame)">
     <xsl:param name="master-frame" as="element(TextFrame)" />
     <xsl:param name="frame" as="map(*)" />
     <TextFrame Self="{$frame?id}" ParentStory="{$frame?story}" PreviousTextFrame="{($frame?prev, 'n')[1]}"
       NextTextFrame="{($frame?next, 'n')[1]}">
       <xsl:copy-of select="$master-frame/@*[not(local-name() = ('Self', 'ParentStory', 'PreviousTextFrame',
-        'NextTextFrame', 'OverriddenMasterPageItem'))]" />
-      <xsl:attribute name="OverriddenMasterPageItem" select="$master-frame/@Self" />
+        'NextTextFrame', 'OverriddenMasterPageItem', 'AllowOverrides'))]" />
       <xsl:copy-of select="$master-frame/*" copy-namespaces="no" />
     </TextFrame>
   </xsl:function>
@@ -106,9 +109,6 @@
       NextTextFrame="{($frame?next, 'n')[1]}" ContentType="TextType" ItemLayer="{$layer-id}"
       AppliedObjectStyle="ObjectStyle/$ID/[Normal Text Frame]" Visible="true" Name="$ID/"
       ItemTransform="1 0 0 1 0 0">
-      <xsl:if test="exists($frame?override)">
-        <xsl:attribute name="OverriddenMasterPageItem" select="$frame?override" />
-      </xsl:if>
       <xsl:sequence select="idf:rect($x[1], ($frame?top, $T-top)[1], $x[2], ($frame?bottom, $T-bottom)[1])" />
       <TextFramePreference TextColumnCount="{($frame?cols, 1)[1]}" TextColumnGutter="{($frame?gutter, $gutter)[1]}"
         UseFixedColumnWidth="false" FirstBaselineOffset="AscentOffset" VerticalJustification="TopAlign" />
@@ -128,8 +128,8 @@
       <MasterSpread Self="{$mid}" ItemTransform="1 0 0 1 0 0" OverriddenPageItemProps="" Name="{@prefix}-{@name}"
         NamePrefix="{@prefix}" BaseName="{@name}" ShowMasterItems="true" PageCount="2"
         PrimaryTextFrame="{$mid}_tfL">
-        <xsl:sequence select="idf:page($mid || 'pL', @prefix, 'L', 'n', idf:margin-preference($cols, $m), ''),
-                              idf:page($mid || 'pR', @prefix, 'R', 'n', idf:margin-preference($cols, $m), '')" />
+        <xsl:sequence select="idf:page($mid || 'pL', @prefix, 'L', 'n', idf:margin-preference($cols, $m)),
+                              idf:page($mid || 'pR', @prefix, 'R', 'n', idf:margin-preference($cols, $m))" />
         <!-- primární textový rámeček, zřetězený zleva doprava -->
         <xsl:sequence select="idf:text-frame(map:merge(($body, map{'id': $mid || '_tfL', 'story': $mid || '_body',
                                                  'side': 'L', 'next': $mid || '_tfR'}))),
@@ -167,10 +167,9 @@
         <xsl:for-each select="$spread-pages">
           <xsl:variable name="ms" select="$master-spreads[@NamePrefix = current()/@master]" />
           <xsl:sequence select="if (@blank = 'true')
-            then idf:page('uP' || @n, @n, @side, 'n', $doc-margins, '')
+            then idf:page('uP' || @n, @n, @side, 'n', $doc-margins)
             else idf:page('uP' || @n, @n, @side, string(($ms/@Self, 'n')[1]),
-                          (idf:master-page($ms, @side)/MarginPreference, $doc-margins)[1],
-                          string(idf:master-frame($ms, @side)/@Self))" />
+                          (idf:master-page($ms, @side)/MarginPreference, $doc-margins)[1])" />
         </xsl:for-each>
         <xsl:for-each select="$spread-pages[not(@blank = 'true')]">
           <xsl:variable name="ms" select="$master-spreads[@NamePrefix = current()/@master]" />
@@ -185,7 +184,7 @@
             'next': $next ! ('uTF' || @n),
             'cols': xs:integer((idf:master-page($ms, @side)/MarginPreference/@ColumnCount, 1)[1])}" />
           <!-- without a primary text frame on the master the frame fills the page margins -->
-          <xsl:sequence select="if ($master-frame) then idf:override-frame($master-frame, $frame) else idf:text-frame($frame)" />
+          <xsl:sequence select="if ($master-frame) then idf:master-frame-copy($master-frame, $frame) else idf:text-frame($frame)" />
         </xsl:for-each>
       </Spread>
     </idPkg:Spread>

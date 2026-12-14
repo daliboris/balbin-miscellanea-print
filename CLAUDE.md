@@ -131,8 +131,9 @@ XSLT (`idml-parts.xsl` includes `xslt/modules/*.xsl`; all share its global varia
   `xidml:inline`.
 - `idml-spreads.xsl`: master spreads (config mode) and document spreads. Document pages copy the
   margins of the master page; their text frames copy the master's primary text frame
-  (`idf:master-frame`: frames of the `@PrimaryTextFrame` story, left/right by `idf:center-x`) and set
-  `OverriddenMasterPageItem`; without a primary frame they fill the margins (`idf:text-frame`). A master
+  (`idf:master-frame`: frames of the `@PrimaryTextFrame` story, left/right by `idf:center-x`) as plain
+  page items, without `OverriddenMasterPageItem` (`idf:master-frame-copy`); without a primary frame they
+  fill the margins (`idf:text-frame`). A master
   may have its own `idc:margins` (`idf:margins` fills the missing ones from the document margins); its
   page margins, primary frame, running heads and folio follow them.
 - Configs: `config/edice-B5.xml` (generic sample), `config/balbin-B5.xml` (shares the style names of
@@ -159,6 +160,8 @@ Schematron rules, the relevant module, and the vocabulary sections of `src/READM
 
 - Existing code comments and `p:documentation` are in Czech; the user's global rules (English
   comments, `xd:doc` per language in XSLT) apply to new code.
+- `DocumentPreference/@PagesPerDocument` is always `1`: InDesign creates that many blank pages before
+  the spreads of the IDML (see `docs/gotchas.md`).
 - The IDML DOM version defaults to `8.0` (`idc:document/@dom-version`, else the template's).
 - Pass optional `xs:anyURI?` options such as `debug-path` to steps with `p:with-option select`, never as
   `debug-path="{$debug-path}"` (Calabash turns the empty value into the pipeline directory).

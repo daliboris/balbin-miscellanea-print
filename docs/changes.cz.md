@@ -1,4 +1,4 @@
-<!-- source-version: 2026-11-30T18:51:05 -->
+<!-- source-version: 2026-12-14T01:43:33 -->
 # Změny
 
 ## 2026-11-25 – Oprava `err:XC0120` z `p:archive-manifest`
@@ -383,3 +383,19 @@
     Morgany) si je ponechává.
 - **Proč:** repozitář je veřejný. S `core.autocrlf=true` by checkout na Windows dal skriptům pro shell
   CRLF a Git Bash by je nespustil. Všech 12 veřejných testů prochází v Morganě 1.9.
+
+## 2026-12-14 – IDML se v InDesignu otevře bez prázdných stran na začátku
+
+- **Požadavek:** InDesign 21.6 otevřel vysázený IDML se 173 prázdnými stranami a text začínal na straně
+  174; najít způsob, jak vytvořit IDML, který InDesign napoprvé otevře správně.
+- **Co:**
+  - `DocumentPreference/@PagesPerDocument` je `1` (dříve počet stran) v obou režimech
+    (`src/xslt/modules/idml-resources.xsl`); kontroluje to `src/tests/xidml-idml-template.xml`;
+  - textové rámečky dokumentu jsou obyčejné kopie primárního textového rámečku vzorové strany
+    (`idf:master-frame-copy`, dříve `idf:override-frame`) bez `OverriddenMasterPageItem`; stránky mají
+    prázdný `OverrideList` (obsahoval jen objekt vzoru, InDesign zapisuje dvojice).
+- **Proč:** InDesign vytvoří `PagesPerDocument` stran před dvojstranami IDML (viz `gotchas.md`); zjištěno
+  půlením na patnáctistránkové ukázce a variantách bez inteligentního přeformátování, primárních rámečků,
+  marginálií, poznámek a rejstříkových značek, které všechny selhaly stejně, a z ukázky uložené
+  v InDesignu jako IDML. Znovu vygenerovaná ukázka i celý dokument se v InDesignu 21.6 otevřou s textem
+  od strany 1. `xidml-idml-template.xml` projde v Morgana 1.9.

@@ -383,3 +383,19 @@
     of Morgana) keeps its trailing spaces.
 - **Why:** the repository is public. With `core.autocrlf=true` a checkout on Windows would give the
   shell scripts CRLF, which Git Bash cannot run. All 12 public tests pass in Morgana 1.9.
+
+## 2026-12-14 – IDML opens in InDesign without blank leading pages
+
+- **Request:** InDesign 21.6 opened the typeset IDML with 173 blank pages and the text from page 174 on;
+  find a way to produce an IDML that InDesign opens correctly the first time.
+- **What:**
+  - `DocumentPreference/@PagesPerDocument` is `1` (was the page count) in both modes
+    (`src/xslt/modules/idml-resources.xsl`); `src/tests/xidml-idml-template.xml` asserts it;
+  - document text frames are plain copies of the master's primary text frame
+    (`idf:master-frame-copy`, was `idf:override-frame`) without `OverriddenMasterPageItem`; pages have
+    an empty `OverrideList` (it held only the master item, whereas InDesign writes pairs).
+- **Why:** InDesign creates `PagesPerDocument` pages before the spreads of the IDML (see
+  `gotchas.md`); found by bisection with a 15-page sample and variants without smart text reflow,
+  primary text frames, marginalia, footnotes and index markers, which all failed the same way, and by
+  the sample saved as IDML in InDesign. The regenerated sample and the full document open in InDesign
+  21.6 with the text from page 1. `xidml-idml-template.xml` passes in Morgana 1.9.

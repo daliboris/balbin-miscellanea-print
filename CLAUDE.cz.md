@@ -1,4 +1,4 @@
-<!-- source-version: 2026-11-30T18:50:42 -->
+<!-- source-version: 2026-12-14T01:22:38 -->
 # CLAUDE.md
 
 Tento soubor poskytuje pokyny pro Claude Code (claude.ai/code) při práci s kódem v tomto repozitáři.
@@ -133,7 +133,8 @@ XSLT (`idml-parts.xsl` vkládá `xslt/modules/*.xsl`; všechny sdílejí jeho gl
 - `idml-spreads.xsl`: vzorové dvojstrany (režim konfigurace) a dvojstrany dokumentu. Stránky dokumentu
   přebírají okraje stránky vzorové dvojstrany; jejich textové rámečky jsou kopií primárního textového
   rámečku vzorové strany (`idf:master-frame`: rámečky příběhu z `@PrimaryTextFrame`, levý/pravý podle
-  `idf:center-x`) s `OverriddenMasterPageItem`; bez primárního rámečku vyplní okraje (`idf:text-frame`).
+  `idf:center-x`) jako obyčejné objekty stránky, bez `OverriddenMasterPageItem` (`idf:master-frame-copy`);
+  bez primárního rámečku vyplní okraje (`idf:text-frame`).
   Vzorová strana může mít vlastní `idc:margins` (`idf:margins` doplní chybějící z okrajů dokumentu);
   řídí se jimi její okraje stránky, primární rámeček, záhlaví a folio.
 - Konfigurace: `config/edice-B5.xml` (obecná ukázka), `config/balbin-B5.xml` (sdílí názvy stylů
@@ -160,6 +161,8 @@ společně pravidla Schematronu, příslušný modul a oddíly slovníku v `src/
 
 - Stávající komentáře v kódu a `p:documentation` jsou česky; pro nový kód platí globální pravidla
   uživatele (anglické komentáře, `xd:doc` pro každý jazyk v XSLT).
+- `DocumentPreference/@PagesPerDocument` je vždy `1`: InDesign vytvoří tolik prázdných stran před
+  dvojstranami IDML (viz `docs/gotchas.md`).
 - Verze DOM IDML je ve výchozím stavu `8.0` (`idc:document/@dom-version`, jinak ze šablony).
 - Volitelné volby `xs:anyURI?` jako `debug-path` předávejte krokům přes `p:with-option select`, nikdy
   jako `debug-path="{$debug-path}"` (Calabash z prázdné hodnoty udělá adresář pipeline).

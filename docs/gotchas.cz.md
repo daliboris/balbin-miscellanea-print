@@ -1,4 +1,4 @@
-<!-- source-version: 2026-11-30T18:37:01 -->
+<!-- source-version: 2026-12-14T01:35:53 -->
 # Úskalí
 
 ## `p:archive-manifest` po `p:archive` potřebuje `relative-to`
@@ -12,6 +12,24 @@ Calabash: „A base URI is required“). Ověřeno 2026-11-25 s Morganou 1.9 a C
 `tests/xidml-create-template.xml` používá `static-base-uri()`. Vůči němu se vyhodnocují `href`
 položek (např. `…/result/Stories/…` vedle `.idml`); mají jen informativní význam, testy kontrolují `@name`.
 
+## `PagesPerDocument` přidá prázdné strany před dvojstrany
+
+InDesign nečte `DocumentPreference/@PagesPerDocument` jako počet stran IDML: nejprve vytvoří tolik
+stran s výchozí vzorovou stranou a dvojstrany z IDML připojí za ně. S `PagesPerDocument="174"` (generátor
+do 2026-12-14 zapisoval `count($pages)`) otevřel InDesign 21.6 dokument se 173 prázdnými stranami a
+text začínal na straně 174; patnáctistránková ukázka dostala 14 prázdných stran, i bez inteligentního
+přeformátování, marginálií, poznámek a rejstříkových značek. InDesign sám zapisuje
+`PagesPerDocument="1"` a nyní i generátor, v obou režimech (ověřeno 2026-12-14 na `ukazka_ADOBE.idml`,
+vygenerovaném IDML otevřeném a uloženém jako IDML v InDesignu 21.6).
+
+## Přepsané objekty vzorových stran v InDesignu 2026
+
+Rámeček dokumentu, který přepisuje objekt vzorové strany, je zapsán v `Page/@OverrideList` jako dvojice
+identifikátorů (`OverrideList="<objekt vzoru> <objekt dokumentu> …"`); InDesign 21.6 nezapisuje na
+rámeček `OverriddenMasterPageItem`. Rámečky, které InDesign přidá inteligentním přeformátováním, nejsou
+přepsáním vůbec. Od 2026-12-14 generátor zapisuje obyčejné rámečky (kopie primárního textového rámečku
+vzorové strany) a prázdný `OverrideList`; InDesign je zřetězí a naplní (ověřeno na `ukazka_ADOBE.idml`).
+
 ## Výstup IDML není ověřen v InDesignu
 
 Na tomto počítači není InDesign. Pipeline pro TEI a režim šablony IDML byly ověřeny jen strukturálně
@@ -22,8 +40,8 @@ Neověřené předpoklady:
 
 - Atributy `TextPreference` pro inteligentní přeformátování textu (`SmartTextReflow`,
   `AddPages="EndOfStory"`, `LimitToMasterTextFrames`, `PreserveFacingPageSpreads`, `DeleteEmptyPages`)
-  jsou převzaty ze skriptovacího DOM InDesignu; zda InDesign text přeformátuje hned po otevření IDML,
-  nebo až po úpravě textu, není známo.
+  jsou převzaty ze skriptovacího DOM InDesignu. InDesign 21.6 text přeformátuje hned po otevření IDML
+  (na konec přetékajícího příběhu přidá stránky; 2026-12-14).
 - Odhad stran (`idc:pagination`) počítá znaky; výchozí hodnoty (2800 znaků na stranu, poznámky
   s váhou 0,6) jsou odhad pro B5 s písmem 10,5/13 b a nebyly kalibrovány (odhad vznikl pro Minion Pro;
   Libertinus Serif, výchozí od 2026-11-28, sází o něco šířeji). Strany rejstříků počítají každou značku
