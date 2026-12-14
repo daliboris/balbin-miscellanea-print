@@ -425,3 +425,11 @@
 - **Why:** InDesign drops index markers whose topic it has not read yet (see `gotchas.md`); the sample
   saved from InDesign had all topics but no `PageReference`, so only the placeholder index with
   estimated page numbers remained.
+
+## 2026-12-14 – More spare pages in `config/balbin-B5.xml`
+
+- **Request:** generate one more page of the table of contents and three more pages of text.
+- **What:** in `src/config/balbin-B5.xml` the `reserve` of the text master `T` is `5` (was `2`) and the
+  table of contents master `O` gets `reserve="1"` (was none, i.e. `0`); noted in `src/README.md`.
+- **Why:** requested by the user. The TEI sample now has 34 pages instead of 30 (2 table of contents
+  pages instead of 1, 23 text pages instead of 20).

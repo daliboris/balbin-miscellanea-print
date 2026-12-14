@@ -197,7 +197,8 @@ archivu) se potlačí (zobrazí ho `-ShowManifest` / `-m`).
   - `footnote-weight` (0.6) – váha znaků poznámek pod čarou (menší písmo),
   - `paragraph-chars` (40) – přirážka za odstavec (nedopsaný poslední řádek, mezery; zhruba půl řádku),
   - `reserve` (0) – stran navíc k odhadu každého oddílu (v `balbin-B5.xml`
-    `idc:override master="T" reserve="2"`: rezerva na konci textu, který je jedním příběhem),
+    `idc:override master="T" reserve="5"`: rezerva na konci textu, který je jedním příběhem,
+    a `idc:override master="O" reserve="1"`: jedna strana navíc pro obsah),
   - `index-reference-chars` (5) – znaků za každou rejstříkovou značku (číslo strany v hesle),
   - `index-extra-pages` (1) – stran navíc za každý rejstřík (každý začíná na začátku sloupce),
   - `smart-reflow="true"` – zapne v InDesignu inteligentní přeformátování textu: přetékající příběh

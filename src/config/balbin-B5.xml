@@ -36,9 +36,12 @@
        (was 2800) fits the 00-19 TEI sample: 2800 left 14 empty pages in the text (2026-11-29). -->
   <idc:pagination chars-per-page="3150" footnote-weight="0.6" paragraph-chars="40" reserve="0"
     index-reference-chars="5" index-extra-pages="1" smart-reflow="true">
-    <!-- all chapters are one story: 2 spare pages at its end take what the estimate misses -->
-    <idc:override master="T" reserve="2" />
+    <!-- all chapters are one story: spare pages at its end take what the estimate misses (5, was 2
+         until 2026-12-14) -->
+    <idc:override master="T" reserve="5" />
     <idc:override master="R" chars-per-page="4500" paragraph-chars="20" />
+    <!-- one spare page for the table of contents (since 2026-12-14) -->
+    <idc:override master="O" reserve="1" />
   </idc:pagination>
 
   <!-- masters -->

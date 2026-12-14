@@ -422,3 +422,11 @@
 - **Proč:** InDesign zahodí rejstříkové značky, jejichž téma ještě nenačetl (viz `gotchas.md`); ukázka
   uložená z InDesignu měla všechna témata, ale žádný `PageReference`, takže zbyl jen zástupný rejstřík
   s odhadnutými čísly stran.
+
+## 2026-12-14 – Víc rezervních stran v `config/balbin-B5.xml`
+
+- **Požadavek:** při generování přidat jednu stranu obsahu a tři strany textu.
+- **Co:** v `src/config/balbin-B5.xml` má vzorová strana textu `T` `reserve` `5` (dříve `2`) a vzorová
+  strana obsahu `O` dostala `reserve="1"` (dříve žádný, tedy `0`); poznámka v `src/README.md`.
+- **Proč:** požadavek uživatele. Vzorek TEI má nyní 34 stran místo 30 (obsah 2 strany místo 1, text 23
+  stran místo 20).
