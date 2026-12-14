@@ -1,4 +1,4 @@
-<!-- source-version: 2026-12-14T03:20:47 -->
+<!-- source-version: 2026-12-14T03:47:39 -->
 # Změny
 
 ## 2026-11-25 – Oprava `err:XC0120` z `p:archive-manifest`
@@ -466,3 +466,17 @@
   `Rejstřík – strany`; popsáno v `src/README.md`; obojí kontroluje `src/tests/xidml-create-document.xml`.
 - **Proč:** dialog Generovat rejstřík pak styl nabídne a zástupná sazba vypadá jako rejstřík
   vygenerovaný InDesignem.
+
+## 2026-12-14 – Rejstříková hesla z TEI: zobrazená podoba header, řazení podle sort
+
+- **Požadavek:** ve vygenerovaných rejstřících řadit hesla podle `persName`/`orgName`/`placeName[@type='sort']`
+  entity ze `standOff` (dohledané přes `@key` = `@xml:id`) a zobrazit `…[@type='header']`; když chybí,
+  použít `…[@type='main']`, jinak text jména.
+- **Co:** `src/xslt/tei/balbin-to-content.xsl`: `b2c:standoff-entry` nahrazena funkcí
+  `b2c:standoff-name($name, $types)` (první jméno entity s prvním z `@type`, který entita má);
+  `ict:idx/@entry` = header (jinak main, jinak text), `ict:idx/@sort-as` = sort (jinak main, jinak text),
+  zapisuje se jen tehdy, když se liší od hesla. Upraveny `src/README.md` a `CLAUDE.md`.
+- **Proč:** autoritní podoba (header) se v rejstříku čte lépe, ale špatně se řadí (např.
+  „z Hradce, Menhart, I.“ proti řadicí podobě „Hradce, Menhart I. z“). Zástupný rejstřík řadí podle
+  `(@sort-as, @entry)` a témata rejstříku nesou `@sort-as` jako `SortOrder`, takže Generovat rejstřík
+  v InDesignu řadí stejně. Ověřeno na místní ukázce `local.miscellanea-ukazka-00-01.xml`.

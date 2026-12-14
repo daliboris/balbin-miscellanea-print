@@ -271,7 +271,7 @@ Samotný soubor IDML bez konfigurace stačí jen pro obsah bez rejstříků, obs
 | `note[@place='margin']` | `ict:marg` |
 | `note` | `ict:fn`; více `p` → více odstavců (`Poznámka – další odstavec`) |
 | `app/note` (komentáře překladu) | vynechá se (parametr `comments`) |
-| `persName[@type='person']`, `persName[@type='noble']`, `placeName`, `orgName` | `ict:idx` v rejstříku `osoby`, `rody`, `mista`, `instituce` + text; heslem je jméno s `@type='sort'` (jinak `@type='main'`) entity ze `standOff`, na kterou jméno odkazuje přes `@ref` (`#id`) nebo `@key` (`id`), jinak text jména |
+| `persName[@type='person']`, `persName[@type='noble']`, `placeName`, `orgName` | `ict:idx` v rejstříku `osoby`, `rody`, `mista`, `instituce` + text; heslem je jméno s `@type='header'` entity ze `standOff`, na kterou jméno odkazuje přes `@ref` (`#id`) nebo `@key` (`id`), řazené podle jejího jména s `@type='sort'` (`ict:idx/@sort-as`); chybí-li některé z nich, použije se jméno s `@type='main'`, jinak text jména |
 | `hi[@rendition]` `italic`/`bold`/`smallcaps` | `ict:i`/`ict:b`/`ict:sc`; barvy jen s parametrem `highlights` (`Ke kontrole`) |
 | (za jménem v rejstříku, nebo před ním) | symbol rejstříku ve stylu `Rejstříková značka`: osoby ○, rody □, místa △, instituce ◇ (parametry `index-marks`, `index-mark-position`) |
 | `pb/@n` | `[n]` v rámečku na vnitřním okraji (`ict:marg marginalia="strany"`, styl `Marginálie – strana předlohy`), ukotveném v místě konce strany, a v textu značka `‖` s mezerou z obou stran (styl `Značka strany předlohy`; i v nadpisu, do obsahu se nepřevezme díky `idc:toc/idc:exclude`); uvnitř poznámky `[n]` v textu ve stylu `Strana předlohy` (parametry `page-breaks`, `page-break-marginalia`, `line-break-mark`) |

@@ -25,9 +25,11 @@
         <xd:li><xd:i>persName[@type='person']</xd:i>, <xd:i>persName[@type='noble']</xd:i>,
           <xd:i>placeName</xd:i>, <xd:i>orgName</xd:i> → index markers <xd:i>ict:idx</xd:i> in the
           indexes <xd:i>osoby</xd:i>, <xd:i>rody</xd:i>, <xd:i>mista</xd:i>, <xd:i>instituce</xd:i>; the
-          entry is the name with <xd:i>@type='sort'</xd:i> of the entity in <xd:i>standOff</xd:i> the name refers
-          to by <xd:i>@ref</xd:i> or <xd:i>@key</xd:i> (see <xd:i>b2c:standoff-entry</xd:i>), else the text of
-          the name (inflected forms then make separate entries); with <xd:i>$index-marks</xd:i> a symbol of the index follows the name;</xd:li>
+          entry shown is the name with <xd:i>@type='header'</xd:i> of the entity in <xd:i>standOff</xd:i> the
+          name refers to by <xd:i>@ref</xd:i> or <xd:i>@key</xd:i>, sorted by its name with
+          <xd:i>@type='sort'</xd:i> (see <xd:i>b2c:standoff-name</xd:i>); each falls back to the name with
+          <xd:i>@type='main'</xd:i>, else the text of the name (inflected forms then make separate
+          entries); with <xd:i>$index-marks</xd:i> a symbol of the index follows the name;</xd:li>
         <xd:li><xd:i>hi</xd:i>: <xd:i>italic</xd:i>, <xd:i>bold</xd:i>, <xd:i>smallcaps</xd:i> → shortcuts
           <xd:i>ict:i</xd:i>, <xd:i>ict:b</xd:i>, <xd:i>ict:sc</xd:i>; colours of the working translation only
           with <xd:i>$highlights</xd:i>; <xd:i>pb</xd:i> → page number of the 1687 print in a marginal
@@ -52,10 +54,11 @@
           <xd:i>app/note</xd:i> (komentáře pracovního překladu) jen s <xd:i>$comments</xd:i>;</xd:li>
         <xd:li><xd:i>persName[@type='person']</xd:i>, <xd:i>persName[@type='noble']</xd:i>,
           <xd:i>placeName</xd:i>, <xd:i>orgName</xd:i> → rejstříkové značky <xd:i>ict:idx</xd:i> v rejstřících
-          <xd:i>osoby</xd:i>, <xd:i>rody</xd:i>, <xd:i>mista</xd:i>, <xd:i>instituce</xd:i>; heslem je jméno
-          s <xd:i>@type='sort'</xd:i> entity v <xd:i>standOff</xd:i>, na kterou jméno odkazuje přes
-          <xd:i>@ref</xd:i> nebo <xd:i>@key</xd:i> (viz <xd:i>b2c:standoff-entry</xd:i>), jinak text jména
-          (skloňované tvary pak tvoří samostatná hesla);
+          <xd:i>osoby</xd:i>, <xd:i>rody</xd:i>, <xd:i>mista</xd:i>, <xd:i>instituce</xd:i>; zobrazeným heslem
+          je jméno s <xd:i>@type='header'</xd:i> entity v <xd:i>standOff</xd:i>, na kterou jméno odkazuje přes
+          <xd:i>@ref</xd:i> nebo <xd:i>@key</xd:i>, řazené podle jejího jména s <xd:i>@type='sort'</xd:i>
+          (viz <xd:i>b2c:standoff-name</xd:i>); chybí-li, použije se jméno s <xd:i>@type='main'</xd:i>, jinak
+          text jména (skloňované tvary pak tvoří samostatná hesla);
           s <xd:i>$index-marks</xd:i> následuje za jménem symbol rejstříku;</xd:li>
         <xd:li><xd:i>hi</xd:i>: <xd:i>italic</xd:i>, <xd:i>bold</xd:i>, <xd:i>smallcaps</xd:i> → zkratky
           <xd:i>ict:i</xd:i>, <xd:i>ict:b</xd:i>, <xd:i>ict:sc</xd:i>; barvy pracovního překladu jen
@@ -309,7 +312,12 @@
   <xsl:template match="tei:persName | tei:placeName | tei:orgName" mode="b2c:inline">
     <xsl:variable name="entry" select="normalize-space(string-join(.//text()[not(ancestor::tei:note)]))" />
     <xsl:if test="$indexes and $entry">
-      <ict:idx index="{b2c:index(.)}" entry="{(b2c:standoff-entry(.), $entry)[1]}" />
+      <!-- shown: header form, sorted by: sort form; both fall back to the main form, then the text -->
+      <xsl:variable name="label" select="(b2c:standoff-name(., ('header', 'main')), $entry)[1]" />
+      <xsl:variable name="sort-as" select="(b2c:standoff-name(., ('sort', 'main')), $entry)[1]" />
+      <ict:idx index="{b2c:index(.)}" entry="{$label}">
+        <xsl:if test="$sort-as ne $label"><xsl:attribute name="sort-as" select="$sort-as" /></xsl:if>
+      </ict:idx>
     </xsl:if>
     <xsl:variable name="content">
       <xsl:choose>
@@ -391,29 +399,34 @@
     <xd:i>@xml:id</xd:i> mají i jména v textu, proto nelze použít <xd:i>id()</xd:i>.</xd:p></xd:desc></xd:doc>
   <xsl:key name="b2c:entity" match="tei:standOff//*[@xml:id]" use="@xml:id" />
 
-  <xd:doc xml:lang="en"><xd:desc><xd:p>The index entry of a name from the entity it refers to in
-    <xd:i>standOff</xd:i>: the name with <xd:i>@type='sort'</xd:i> (e.g. <xd:i>persName[@type='sort']</xd:i>),
-    else the one with <xd:i>@type='main'</xd:i>. The reference is the first token of <xd:i>@ref</xd:i>
-    (without <xd:i>#</xd:i>), else <xd:i>@key</xd:i> (the TEI of the <xd:i>Miscellanea</xd:i> uses
-    <xd:i>@key</xd:i> with the bare <xd:i>@xml:id</xd:i>). Empty when the name has no reference, the entity
-    does not exist or has no such name; the text of the name is the entry then.</xd:p></xd:desc>
+  <xd:doc xml:lang="en"><xd:desc><xd:p>A name of the entity a name refers to in <xd:i>standOff</xd:i>:
+    the first name of the entity whose <xd:i>@type</xd:i> is the first of <xd:i>$types</xd:i> the entity has
+    (e.g. <xd:i>('header', 'main')</xd:i> for the entry shown in the index, <xd:i>('sort', 'main')</xd:i>
+    for its sort key). The reference is the first token of <xd:i>@ref</xd:i> (without <xd:i>#</xd:i>),
+    else <xd:i>@key</xd:i> (the TEI of the <xd:i>Miscellanea</xd:i> uses <xd:i>@key</xd:i> with the bare
+    <xd:i>@xml:id</xd:i>). Empty when the name has no reference, the entity does not exist or has no such
+    name; the caller then uses the text of the name.</xd:p></xd:desc>
     <xd:param name="name">persName, placeName or orgName.</xd:param>
-    <xd:return>The entry, or empty.</xd:return></xd:doc>
-  <xd:doc xml:lang="cs"><xd:desc><xd:p>Rejstříkové heslo jména z entity v <xd:i>standOff</xd:i>, na kterou
-    odkazuje: jméno s <xd:i>@type='sort'</xd:i> (např. <xd:i>persName[@type='sort']</xd:i>), jinak jméno
-    s <xd:i>@type='main'</xd:i>. Odkazem je první token <xd:i>@ref</xd:i> (bez <xd:i>#</xd:i>), jinak
-    <xd:i>@key</xd:i> (TEI <xd:i>Miscellaneí</xd:i> používá <xd:i>@key</xd:i> s holým <xd:i>@xml:id</xd:i>).
-    Prázdné, když jméno odkaz nemá, entita neexistuje nebo takové jméno nemá; heslem je pak text
-    jména.</xd:p></xd:desc>
+    <xd:param name="types">Values of <xd:i>@type</xd:i> in order of preference.</xd:param>
+    <xd:return>The normalized name, or empty.</xd:return></xd:doc>
+  <xd:doc xml:lang="cs"><xd:desc><xd:p>Jméno entity v <xd:i>standOff</xd:i>, na kterou jméno odkazuje:
+    první jméno entity s <xd:i>@type</xd:i>, který je první z <xd:i>$types</xd:i>, jež entita má (např.
+    <xd:i>('header', 'main')</xd:i> pro heslo zobrazené v rejstříku, <xd:i>('sort', 'main')</xd:i> pro jeho
+    řadicí klíč). Odkazem je první token <xd:i>@ref</xd:i> (bez <xd:i>#</xd:i>), jinak <xd:i>@key</xd:i>
+    (TEI <xd:i>Miscellaneí</xd:i> používá <xd:i>@key</xd:i> s holým <xd:i>@xml:id</xd:i>). Prázdné, když
+    jméno odkaz nemá, entita neexistuje nebo takové jméno nemá; volající pak použije text jména.</xd:p></xd:desc>
     <xd:param name="name">persName, placeName nebo orgName.</xd:param>
-    <xd:return>Heslo, nebo prázdné.</xd:return></xd:doc>
-  <xsl:function name="b2c:standoff-entry" as="xs:string?">
+    <xd:param name="types">Hodnoty <xd:i>@type</xd:i> v pořadí přednosti.</xd:param>
+    <xd:return>Normalizované jméno, nebo prázdné.</xd:return></xd:doc>
+  <xsl:function name="b2c:standoff-name" as="xs:string?">
     <xsl:param name="name" as="element()" />
+    <xsl:param name="types" as="xs:string+" />
     <xsl:variable name="id" select="(tokenize($name/@ref)[1] ! replace(., '^#', ''), normalize-space($name/@key))[.][1]" />
     <xsl:variable name="entity" select="if ($id) then key('b2c:entity', $id, root($name))[1] else ()" />
-    <!-- any name of the entity: a name in the text may point to an entity of another kind (orgName → place) -->
+    <!-- any name of the entity: a name in the text may point to an entity of another kind (orgName → place);
+      the header form wraps its text in tei:name -->
     <xsl:variable name="names" select="$entity/*[self::tei:persName or self::tei:placeName or self::tei:orgName or self::tei:name]" />
-    <xsl:sequence select="($names[@type = 'sort'], $names[@type = 'main'])[1] ! normalize-space()[.]" />
+    <xsl:sequence select="(for $t in $types return $names[@type = $t] ! normalize-space()[.])[1]" />
   </xsl:function>
 
   <xd:doc xml:lang="en"><xd:desc><xd:p>The index of a name.</xd:p></xd:desc>

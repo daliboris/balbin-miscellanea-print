@@ -1,4 +1,4 @@
-<!-- source-version: 2026-12-14T01:22:38 -->
+<!-- source-version: 2026-12-14T03:47:39 -->
 # CLAUDE.md
 
 Tento soubor poskytuje pokyny pro Claude Code (claude.ai/code) při práci s kódem v tomto repozitáři.
@@ -148,7 +148,7 @@ XSLT (`idml-parts.xsl` vkládá `xslt/modules/*.xsl`; všechny sdílejí jeho gl
   z `config/balbin-B5.xml`; ve výchozím stavu jsou všechny kapitoly jedním oddílem a příběhem
   (`chapter-start="continue"`: podhodnocená kapitola posune text dál, místo aby se ořízla tam, kde
   sázecí program stránky nepřidá, např. DesignCraft), `body/div/head` → `Kapitola` (nová strana),
-  `div/div/head` → `Podkapitola` (plyne v textu); vynechává text jen z bílých znaků mimo `xml:space="preserve"` (odsazení); rejstříková hesla jsou jména s `@type='sort'` entit ze `standOff`, na které jména odkazují přes `@ref`/`@key` (`b2c:standoff-entry`).
+  `div/div/head` → `Podkapitola` (plyne v textu); vynechává text jen z bílých znaků mimo `xml:space="preserve"` (odsazení); rejstříková hesla jsou jména s `@type='header'` entit ze `standOff`, na které jména odkazují přes `@ref`/`@key`, řazená podle jejich jmen s `@type='sort'` (`@sort-as`); chybí-li, použije se jméno s `@type='main'`, jinak text jména (`b2c:standoff-name`).
 - `indesign/fix-marginalia-overlaps.jsx`: ExtendScript spouštěný v InDesignu po sazbě; posune
   překrývající se ukotvené marginálie dolů (generátor zalomení řádků znát nemůže). Udržujte ho v ASCII
   (ostatní znaky jako `\uXXXX`).

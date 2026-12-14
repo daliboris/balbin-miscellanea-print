@@ -472,3 +472,17 @@
   `src/tests/xidml-create-document.xml` asserts both.
 - **Why:** the Generate Index dialog then proposes the style, and the placeholder looks like the index
   InDesign generates.
+
+## 2026-12-14 – TEI index entries: header form shown, sort form as sort key
+
+- **Request:** in the generated indexes, sort the entries by `persName`/`orgName`/`placeName[@type='sort']`
+  of the `standOff` entity (found by `@key` = `@xml:id`) and show `…[@type='header']`; when these are
+  missing, use `…[@type='main']`, else the text of the name.
+- **What:** `src/xslt/tei/balbin-to-content.xsl`: `b2c:standoff-entry` replaced by
+  `b2c:standoff-name($name, $types)` (first name of the entity with the first of the `@type`s it has);
+  `ict:idx/@entry` = header (else main, else text), `ict:idx/@sort-as` = sort (else main, else text),
+  written only when it differs from the entry. `src/README.md` and `CLAUDE.md` updated.
+- **Why:** the authority (header) form reads better in the index, but does not sort well (e.g.
+  "z Hradce, Menhart, I." vs. sort form "Hradce, Menhart I. z"). The placeholder index sorts by
+  `(@sort-as, @entry)` and the index topics carry `@sort-as` as `SortOrder`, so InDesign's Generate
+  Index sorts the same way. Checked on the local sample `local.miscellanea-ukazka-00-01.xml`.

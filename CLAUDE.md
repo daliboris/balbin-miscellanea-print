@@ -147,7 +147,7 @@ XSLT (`idml-parts.xsl` includes `xslt/modules/*.xsl`; all share its global varia
   `config/balbin-B5.xml`; by default all chapters are one section and story (`chapter-start="continue"`:
   an underestimated chapter pushes the text on instead of being cut off where the typesetting program
   adds no pages, e.g. DesignCraft), `body/div/head` → `Kapitola` (new page), `div/div/head` →
-  `Podkapitola` (runs on); drops whitespace-only text outside `xml:space="preserve"` (indentation); index entries are the `@type='sort'` names of the `standOff` entities the names refer to by `@ref`/`@key` (`b2c:standoff-entry`).
+  `Podkapitola` (runs on); drops whitespace-only text outside `xml:space="preserve"` (indentation); index entries are the `@type='header'` names of the `standOff` entities the names refer to by `@ref`/`@key`, sorted by their `@type='sort'` names (`@sort-as`); either falls back to the `@type='main'` name, then the text of the name (`b2c:standoff-name`).
 - `indesign/fix-marginalia-overlaps.jsx`: ExtendScript run in InDesign after typesetting; moves
   overlapping anchored marginal notes down (the generator cannot know the line breaks). Keep it ASCII
   (other characters as `\uXXXX`).
