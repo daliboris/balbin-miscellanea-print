@@ -27,4 +27,18 @@ The project "Construction of Noble Identity in the Works of Bohuslav Balbín" is
 
 ## Licence / License
 
-[GNU General Public License v3.0](LICENSE) © 2026 Boris Lehečka
+Copyright (C) 2026 Boris Lehečka
+
+Tento program je svobodný software: můžete jej šířit a upravovat podle podmínek GNU General Public
+License, jak ji zveřejnila Free Software Foundation, a to buď verze 3 této licence, nebo (podle
+vaší volby) kterékoli pozdější verze. Program je šířen v naději, že bude užitečný, avšak BEZ
+JAKÉKOLI ZÁRUKY; neposkytují se ani odvozené záruky PRODEJNOSTI nebo VHODNOSTI PRO URČITÝ ÚČEL.
+Podrobnosti viz [GNU General Public License](LICENSE).
+
+This program is free software: you can redistribute it and/or modify it under the terms of the
+GNU General Public License as published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version. This program is distributed in the hope that it
+will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. See the [GNU General Public License](LICENSE) for more details.
+
+SPDX-License-Identifier: `GPL-3.0-or-later`
