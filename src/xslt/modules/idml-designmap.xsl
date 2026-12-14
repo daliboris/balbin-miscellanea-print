@@ -31,6 +31,9 @@
       DefaultImageIntent="UseColorSettings" RGBPolicy="PreserveEmbeddedProfiles"
       CMYKPolicy="CombinationOfPreserveAndSafeCmyk" AccurateLABSpots="false">
       <xsl:namespace name="idPkg" select="'http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging'" />
+      <xsl:if test="exists($index-instance)">
+        <Properties><InstanceList><xsl:sequence select="$index-instance" /></InstanceList></Properties>
+      </xsl:if>
       <idPkg:Graphic src="Resources/Graphic.xml" />
       <idPkg:Fonts src="Resources/Fonts.xml" />
       <idPkg:Styles src="Resources/Styles.xml" />
@@ -56,6 +59,21 @@
       </xsl:for-each>
     </Document>
   </xsl:template>
+
+  <xd:doc xml:lang="en"><xd:desc><xd:p>Marks the story of the placeholder index (the first section with
+    <xd:i>@generate="index"</xd:i>) as the index InDesign generated (<xd:i>Document/Properties/InstanceList</xd:i>,
+    as InDesign writes it), so that Generate Index can replace it the first time.</xd:p></xd:desc></xd:doc>
+  <xd:doc xml:lang="cs"><xd:desc><xd:p>Označí příběh zástupného rejstříku (prvního oddílu s
+    <xd:i>@generate="index"</xd:i>) jako rejstřík vygenerovaný InDesignem
+    (<xd:i>Document/Properties/InstanceList</xd:i>, jak ho zapisuje InDesign), aby ho Generovat rejstřík
+    mohl nahradit hned napoprvé.</xd:p></xd:desc></xd:doc>
+  <xsl:variable name="index-instance" as="element(IndexInstanceType)?">
+    <xsl:variable name="section" select="($content/ict:section[@generate = 'index'])[1]" />
+    <xsl:if test="$section and $config/idc:indexes">
+      <IndexInstanceType Name="$ID/Index"
+        Story="{idf:section-story-id(count($section/preceding-sibling::ict:section) + 1)}" />
+    </xsl:if>
+  </xsl:variable>
 
   <xd:doc xml:lang="en"><xd:desc><xd:p>The numbering section of the generated pages.</xd:p></xd:desc></xd:doc>
   <xd:doc xml:lang="cs"><xd:desc><xd:p>Oddíl číslování vytvořených stránek.</xd:p></xd:desc></xd:doc>
@@ -107,6 +125,9 @@
       <xsl:apply-templates select="@*" mode="#current" />
       <xsl:attribute name="StoryList"
         select="string-join((tokenize(@StoryList)[. = $template-story-ids], $stories/@id), ' ')" />
+      <xsl:if test="exists($index-instance) and empty(Properties)">
+        <Properties><InstanceList><xsl:sequence select="$index-instance" /></InstanceList></Properties>
+      </xsl:if>
       <xsl:apply-templates select="node()" mode="#current" />
       <xsl:if test="empty($story-anchor)">
         <xsl:call-template name="xidml:index-topics" />
@@ -123,6 +144,26 @@
     | preceding-sibling::idPkg:BackingStory)]" mode="xidml:template-designmap" priority="1">
     <xsl:call-template name="xidml:index-topics" />
     <xsl:next-match />
+  </xsl:template>
+
+  <xd:doc xml:lang="en"><xd:desc><xd:p>The template's own index instance points to a story that is
+    dropped; the placeholder index takes its place (<xd:i>$index-instance</xd:i>).</xd:p></xd:desc></xd:doc>
+  <xd:doc xml:lang="cs"><xd:desc><xd:p>Vlastní instance rejstříku šablony ukazuje na vynechaný příběh;
+    nahradí ji zástupný rejstřík (<xd:i>$index-instance</xd:i>).</xd:p></xd:desc></xd:doc>
+  <xsl:template match="Document/Properties" mode="xidml:template-designmap">
+    <xsl:copy copy-namespaces="no">
+      <xsl:apply-templates select="@*, node()" mode="#current" />
+      <xsl:if test="exists($index-instance) and empty(InstanceList)">
+        <InstanceList><xsl:sequence select="$index-instance" /></InstanceList>
+      </xsl:if>
+    </xsl:copy>
+  </xsl:template>
+
+  <xsl:template match="Document/Properties/InstanceList" mode="xidml:template-designmap">
+    <xsl:copy copy-namespaces="no">
+      <xsl:apply-templates select="@*, node() except IndexInstanceType" mode="#current" />
+      <xsl:sequence select="$index-instance" />
+    </xsl:copy>
   </xsl:template>
 
   <xsl:template match="idPkg:Spread | Section | Index | Hyperlink | HyperlinkTextDestination

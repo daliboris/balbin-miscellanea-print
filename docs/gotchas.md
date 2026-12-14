@@ -43,6 +43,21 @@ index kept its estimated page numbers and Generate Index could not replace it. I
 (the tests `xidml-create-document.xml` and `xidml-idml-template.xml` assert the order); verified
 in InDesign 21.6 on 2026-12-14: the Reference view lists the entries with their page numbers.
 
+## Generate Index replaces only a story marked as InDesign's index
+
+InDesign knows which story holds its generated index from
+`Document/Properties/InstanceList/IndexInstanceType/@Story` in `designmap.xml`; without it, Replace
+Existing Index is disabled and the placeholder index cannot be replaced (InDesign 21.6, 2026-12-14). The
+settings of the Generate Index dialog are `IndexOptions` in `Resources/Preferences.xml`; without them
+InDesign proposes its own styles Index Level 1–4 and the index headings lose their style. Both found in
+a typeset document with an index generated in InDesign 21.6, saved as IDML. Since 2026-12-14 the generator writes both: the placeholder index story is the
+index instance (in template mode it replaces the template's instance, whose story is dropped), and
+`IndexOptions` takes its styles from `idc:indexes`. Verified in InDesign 21.6 on 2026-12-14: Replace
+Existing Index is available the first time and replaces the placeholder. In the generated index the page numbers are `HyperlinkTextSource` elements
+with `AlternativeDestination Type="IndexMarker"` and a `Hyperlink` in `designmap.xml`; the placeholder
+does without them. The level-1 topics (the indexes, `SortOrder` 1–4) fall into the Symbol group, which
+has `HeaderType="Nothing"`, so Include Index Section Headings adds no heading above them.
+
 ## Overridden master items in InDesign 2026
 
 A document frame that overrides a master item is recorded in `Page/@OverrideList` as pairs of ids

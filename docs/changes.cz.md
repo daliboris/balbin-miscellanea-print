@@ -442,3 +442,15 @@
 - **Proč:** bez `IndexOptions` dialog Generovat rejstřík nabídne vlastní styly InDesignu (Úroveň
   rejstříku 1…4), takže nadpisy rejstříků přišly o styl `Rejstřík – nadpis` (i o začátek v dalším
   sloupci). Ověření v InDesignu: zatím chybí.
+
+## 2026-12-14 – Zástupný rejstřík označený jako rejstřík InDesignu
+
+- **Požadavek:** Nahradit existující rejstřík zůstával neaktivní; pro srovnání posloužil dokument s rejstříkem
+  vygenerovaným InDesignem, uložený jako IDML.
+- **Co:** `designmap.xml` dostane `Document/Properties/InstanceList/IndexInstanceType` s odkazem na příběh
+  prvního oddílu s `@generate="index"` (`$index-instance` v `src/xslt/modules/idml-designmap.xsl`);
+  v režimu šablony nahradí vlastní instanci rejstříku šablony. Kontrolují to testy
+  `xidml-create-document.xml` a `xidml-idml-template.xml`; upraven `src/README.md`.
+- **Proč:** InDesign nahradí jen příběh zapsaný jako jeho instance rejstříku (viz `gotchas.md`), takže
+  zástupnou sazbu bylo před prvním Generovat rejstřík nutné smazat ručně. Ověřeno v InDesignu 21.6:
+  zástupná sazba se nahradí hned napoprvé.

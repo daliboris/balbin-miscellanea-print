@@ -309,6 +309,7 @@ Pro jiné TEI stačí napsat vlastní XSLT, které vytvoří `ict:content` se st
 - **Rejstříky:** Okno › Text a tabulky › Rejstřík, v nabídce panelu Generovat rejstřík… (Nahradit
   existující rejstřík), bez nadpisů oddílů rejstříku; úroveň 1 = `Rejstřík – nadpis`, úroveň 2 =
   `Rejstřík 1`, úroveň 3 = `Rejstřík 2`. Tyto volby (styly z `idc:indexes`, oddělovače jako v zástupné
-  sazbě) generátor předvyplní (`IndexOptions` v `Preferences.xml`). Poprvé zástupná sazba rejstříku nahradit nejde: smazat
-  její text
+  sazbě) generátor předvyplní (`IndexOptions` v `Preferences.xml`). Zástupná sazba rejstříku je
+  označená jako rejstřík InDesignu (`IndexInstanceType` v `designmap.xml`), takže ji Nahradit
+  existující rejstřík nahradí hned napoprvé. Kdyby volba nebyla aktivní: smazat text zástupné sazby
   (Ctrl+A v rámečku rejstříku, Delete) a vygenerovaný rejstřík umístit kliknutím do prvního rámečku.

@@ -42,6 +42,22 @@ rejstřík zůstal s odhadnutými čísly stran a Generovat rejstřík ho nemohl
 `Index` před `BackingStory` a příběhy a od 2026-12-14 i generátor, v obou režimech (pořadí kontrolují testy
 `xidml-create-document.xml` a `xidml-idml-template.xml`); ověřeno v InDesignu 21.6 dne 2026-12-14: režim Odkaz ukazuje hesla s čísly stran.
 
+## Generovat rejstřík nahradí jen příběh označený jako rejstřík InDesignu
+
+InDesign pozná příběh se svým vygenerovaným rejstříkem podle
+`Document/Properties/InstanceList/IndexInstanceType/@Story` v `designmap.xml`; bez něj je Nahradit
+existující rejstřík neaktivní a zástupný rejstřík nahradit nejde (InDesign 21.6, 2026-12-14). Nastavení
+dialogu Generovat rejstřík je `IndexOptions` v `Resources/Preferences.xml`; bez něj InDesign nabídne
+vlastní styly Úroveň rejstříku 1–4 a nadpisy rejstříků přijdou o svůj styl. Obojí zjištěno
+ve vysázeném dokumentu s rejstříkem vygenerovaným v InDesignu 21.6, uloženém jako IDML. Od 2026-12-14 generátor zapisuje obojí: příběh zástupného rejstříku je instancí
+rejstříku (v režimu šablony nahradí instanci šablony, jejíž příběh se vynechá) a `IndexOptions` bere
+styly z `idc:indexes`. Ověřeno v InDesignu 21.6 dne 2026-12-14: Nahradit
+existující rejstřík je aktivní hned napoprvé a zástupnou sazbu nahradí.
+Ve vygenerovaném rejstříku jsou čísla stran prvky `HyperlinkTextSource` s `AlternativeDestination
+Type="IndexMarker"` a `Hyperlink` v `designmap.xml`; zástupná sazba se bez nich obejde. Témata 1. úrovně
+(rejstříky, `SortOrder` 1–4) spadnou do skupiny symbolů, která má `HeaderType="Nothing"`, takže Včetně
+nadpisů oddílů rejstříku nad ně žádný nadpis nepřidá.
+
 ## Přepsané objekty vzorových stran v InDesignu 2026
 
 Rámeček dokumentu, který přepisuje objekt vzorové strany, je zapsán v `Page/@OverrideList` jako dvojice
