@@ -86,6 +86,7 @@
     </sch:rule>
     <sch:rule context="idc:indexes">
       <sch:assert test="every $s in (@heading-style, @level1-style, @level2-style) satisfies $s = $pstyles">Rejstříky odkazují na neznámý odstavcový styl.</sch:assert>
+      <sch:assert test="not(@page-number-style) or @page-number-style = $cstyles">Neznámý znakový styl čísel stran rejstříku „<sch:value-of select="@page-number-style" />“.</sch:assert>
       <sch:assert test="count(idc:index) = count(distinct-values(idc:index/@id))">Identifikátory rejstříků (@id) nejsou jedinečné.</sch:assert>
     </sch:rule>
     <sch:rule context="idc:paragraph">

@@ -300,14 +300,16 @@
   <xd:doc xml:lang="en"><xd:desc><xd:p>Attributes of <xd:i>IndexOptions</xd:i>, the settings InDesign offers
     in Generate Index, when the configuration has <xd:i>idc:indexes</xd:i>: the same paragraph styles and
     separators as the placeholder index (level 1 = the index headings, <xd:i>@heading-style</xd:i>;
-    level 2 = <xd:i>@level1-style</xd:i>; levels 3 and 4 = <xd:i>@level2-style</xd:i>), no title, no index
+    level 2 = <xd:i>@level1-style</xd:i>; levels 3 and 4 = <xd:i>@level2-style</xd:i>; page numbers in
+    <xd:i>@page-number-style</xd:i>), no title, no index
     section headings (the placeholder has none either). Without them InDesign proposes its own styles
     "Index Level 1" etc.</xd:p></xd:desc>
     <xd:return>The attributes, or nothing.</xd:return></xd:doc>
   <xd:doc xml:lang="cs"><xd:desc><xd:p>Atributy <xd:i>IndexOptions</xd:i>, nastavení, které InDesign nabídne
     v dialogu Generovat rejstřík, má-li konfigurace <xd:i>idc:indexes</xd:i>: stejné odstavcové styly
     a oddělovače jako zástupný rejstřík (úroveň 1 = nadpisy rejstříků, <xd:i>@heading-style</xd:i>;
-    úroveň 2 = <xd:i>@level1-style</xd:i>; úrovně 3 a 4 = <xd:i>@level2-style</xd:i>), bez nadpisu, bez
+    úroveň 2 = <xd:i>@level1-style</xd:i>; úrovně 3 a 4 = <xd:i>@level2-style</xd:i>; čísla stran
+    v <xd:i>@page-number-style</xd:i>), bez nadpisu, bez
     nadpisů oddílů rejstříku (zástupná sazba je také nemá). Bez nich InDesign nabídne vlastní styly
     „Úroveň rejstříku 1“ atd.</xd:p></xd:desc>
     <xd:return>Atributy, nebo nic.</xd:return></xd:doc>
@@ -326,6 +328,9 @@
       <xsl:attribute name="Level2Style" select="idf:style-ref('ParagraphStyle', $ix/@level1-style)" />
       <xsl:attribute name="Level3Style" select="idf:style-ref('ParagraphStyle', $level2)" />
       <xsl:attribute name="Level4Style" select="idf:style-ref('ParagraphStyle', $level2)" />
+      <xsl:if test="$ix/@page-number-style">
+        <xsl:attribute name="PageNumberStyle" select="idf:style-ref('CharacterStyle', $ix/@page-number-style)" />
+      </xsl:if>
       <!-- as in the placeholder (idf:page-list): "entry, 12, 15" -->
       <xsl:attribute name="FollowingTopicSeparator" select="', '" />
       <xsl:attribute name="BetweenPageNumbersSeparator" select="', '" />

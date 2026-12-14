@@ -454,3 +454,15 @@
 - **Proč:** InDesign nahradí jen příběh zapsaný jako jeho instance rejstříku (viz `gotchas.md`), takže
   zástupnou sazbu bylo před prvním Generovat rejstřík nutné smazat ručně. Ověřeno v InDesignu 21.6:
   zástupná sazba se nahradí hned napoprvé.
+
+## 2026-12-14 – Znakový styl čísel stran rejstříku (`idc:indexes/@page-number-style`)
+
+- **Požadavek:** přidat do konfigurace znakový styl čísel stran rejstříku (dosud nastavovaný ručně
+  v dialogu Generovat rejstřík).
+- **Co:** volitelný `idc:indexes/@page-number-style` (znakový styl; pravidlo Schematronu
+  v `src/schematron/xidml-input.sch`): `IndexOptions/@PageNumberStyle` v `Preferences.xml` a čísla stran
+  zástupného rejstříku jsou úseky v tomto stylu (`idf:page-list` v `src/xslt/modules/idml-stories.xsl`
+  vrací úseky místo řetězce). `src/config/balbin-B5.xml` a `src/config/edice-B5.xml` nastavují
+  `Rejstřík – strany`; popsáno v `src/README.md`; obojí kontroluje `src/tests/xidml-create-document.xml`.
+- **Proč:** dialog Generovat rejstřík pak styl nabídne a zástupná sazba vypadá jako rejstřík
+  vygenerovaný InDesignem.

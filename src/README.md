@@ -192,6 +192,9 @@ archivu) se potlačí (zobrazí ho `-ShowManifest` / `-m`).
   (odstavcový styl poznámky), `number-style` (volitelný znakový styl čísla na začátku textu poznámky,
   např. horní index jako odkaz v textu; bez něj číslo nemá znakový styl), linka a mezery.
 - `idc:indexes` – každý `idc:index` je téma 1. úrovně (kategorie) jediného rejstříku InDesignu.
+  Odstavcové styly `heading-style` (nadpis rejstříku), `level1-style` (heslo), `level2-style` (podheslo),
+  volitelný znakový styl čísel stran `page-number-style`, `collation` pro řazení zástupné sazby. Styly
+  použije zástupná sazba a předvyplní je dialog Generovat rejstřík v InDesignu.
 - `idc:pagination` – odhad počtu stran oddílů bez `@pages`:
   - `chars-per-page` (výchozí 2800; `balbin-B5.xml` 3150) – znaků hlavního textu na stranu,
   - `footnote-weight` (0.6) – váha znaků poznámek pod čarou (menší písmo),

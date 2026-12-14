@@ -51,6 +51,7 @@
 
   <!-- rejstříky: témata 1. úrovně = kategorie -->
   <idc:indexes heading-style="Rejstřík – nadpis" level1-style="Rejstřík 1" level2-style="Rejstřík 2"
+    page-number-style="Rejstřík – strany"
     collation="http://www.w3.org/2013/collation/UCA?lang=cs;fallback=yes">
     <idc:index id="mista" title="Rejstřík míst" />
     <idc:index id="osoby" title="Rejstřík osob" />

@@ -459,3 +459,16 @@
 - **Why:** InDesign replaces only the story recorded as its index instance (see `gotchas.md`), so the
   placeholder had to be deleted by hand before the first Generate Index. Verified in InDesign 21.6: the
   placeholder is replaced the first time.
+
+## 2026-12-14 – Character style for index page numbers (`idc:indexes/@page-number-style`)
+
+- **Request:** add the character style of the index page numbers to the configuration (set by hand in
+  Generate Index so far).
+- **What:** optional `idc:indexes/@page-number-style` (a character style; Schematron rule in
+  `src/schematron/xidml-input.sch`): `IndexOptions/@PageNumberStyle` in `Preferences.xml`, and the page
+  numbers of the placeholder index are character style ranges in that style (`idf:page-list` in
+  `src/xslt/modules/idml-stories.xsl` returns ranges instead of a string). `src/config/balbin-B5.xml`
+  and `src/config/edice-B5.xml` set `Rejstřík – strany`; described in `src/README.md`;
+  `src/tests/xidml-create-document.xml` asserts both.
+- **Why:** the Generate Index dialog then proposes the style, and the placeholder looks like the index
+  InDesign generates.

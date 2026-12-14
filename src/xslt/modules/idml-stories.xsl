@@ -321,23 +321,35 @@
       <xsl:for-each-group select="$markers" group-by="@entry">
         <xsl:sort select="(@sort-as, @entry)[1]" collation="{$collation}" />
         <xsl:sequence select="idf:psr($ix/@level1-style,
-          idf:csr($NOCS, idf:content(current-grouping-key() || idf:page-list(current-group()[not(@sub)]))))" />
+          (idf:csr($NOCS, idf:content(current-grouping-key())), idf:page-list(current-group()[not(@sub)])))" />
         <xsl:for-each-group select="current-group()[@sub]" group-by="@sub">
           <xsl:sort select="current-grouping-key()" collation="{$collation}" />
           <xsl:sequence select="idf:psr(($ix/@level2-style, $ix/@level1-style)[1],
-            idf:csr($NOCS, idf:content(current-grouping-key() || idf:page-list(current-group()))))" />
+            (idf:csr($NOCS, idf:content(current-grouping-key())), idf:page-list(current-group())))" />
         </xsl:for-each-group>
       </xsl:for-each-group>
     </xsl:for-each>
   </xsl:template>
 
   <!-- přibližná čísla stran (první strana úseku oddílu, viz idf:page-groups) – po vygenerování rejstříku je InDesign nahradí -->
-  <xsl:function name="idf:page-list" as="xs:string">
+  <xd:doc xml:lang="en"><xd:desc><xd:p>The page numbers of an index entry, each preceded by ", " and set
+    in <xd:i>idc:indexes/@page-number-style</xd:i> (else no character style), as InDesign sets them.</xd:p></xd:desc>
+    <xd:param name="markers">The index markers of the entry.</xd:param>
+    <xd:return>Character style ranges, or nothing without markers.</xd:return></xd:doc>
+  <xd:doc xml:lang="cs"><xd:desc><xd:p>Čísla stran hesla rejstříku, před každým ", ", ve znakovém stylu
+    <xd:i>idc:indexes/@page-number-style</xd:i> (jinak bez znakového stylu), jak je sází InDesign.</xd:p></xd:desc>
+    <xd:param name="markers">Rejstříkové značky hesla.</xd:param>
+    <xd:return>Úseky znakových stylů, bez značek nic.</xd:return></xd:doc>
+  <xsl:function name="idf:page-list" as="element(CharacterStyleRange)*">
     <xsl:param name="markers" as="element(ict:idx)*" />
+    <xsl:variable name="style" select="$config/idc:indexes/@page-number-style" />
+    <xsl:variable name="style-ref" select="if ($style) then idf:style-ref('CharacterStyle', $style) else $NOCS" />
     <xsl:variable name="numbers" select="distinct-values(for $m in $markers return
       xs:integer($pages[@section = count($m/ancestor::ict:section/preceding-sibling::ict:section) + 1][1]/@n)
       + idf:page-offset($m))" />
-    <xsl:sequence select="if (empty($markers)) then '' else ', ' || string-join($numbers, ', ')" />
+    <xsl:for-each select="$numbers">
+      <xsl:sequence select="idf:csr($NOCS, idf:content(', ')), idf:csr($style-ref, idf:content(string(.)))" />
+    </xsl:for-each>
   </xsl:function>
 
 </xsl:stylesheet>

@@ -69,6 +69,7 @@
 
   <!-- indexes: level-1 topics = categories (TEI persName[@type], placeName, orgName) -->
   <idc:indexes heading-style="Rejstřík – nadpis" level1-style="Rejstřík 1" level2-style="Rejstřík 2"
+    page-number-style="Rejstřík – strany"
     collation="http://www.w3.org/2013/collation/UCA?lang=cs;fallback=yes">
     <idc:index id="osoby" title="Rejstřík osob" />
     <idc:index id="rody" title="Rejstřík šlechtických rodů" />
