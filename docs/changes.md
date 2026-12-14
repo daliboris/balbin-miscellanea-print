@@ -433,3 +433,17 @@
   table of contents master `O` gets `reserve="1"` (was none, i.e. `0`); noted in `src/README.md`.
 - **Why:** requested by the user. The TEI sample now has 34 pages instead of 30 (2 table of contents
   pages instead of 1, 23 text pages instead of 20).
+
+## 2026-12-14 – Generate Index offers the index styles of the configuration
+
+- **Request:** after Generate Index in InDesign the headings of the individual indexes lost their
+  formatting.
+- **What:** `Resources/Preferences.xml` gets `IndexOptions` when the configuration has `idc:indexes`
+  (`idf:index-options-attributes` in `src/xslt/modules/idml-resources.xsl`): level 1 =
+  `@heading-style`, level 2 = `@level1-style`, levels 3 and 4 = `@level2-style`, no title, no index
+  section headings, separators `, ` as in the placeholder; in template mode these attributes override
+  those of the template's `IndexOptions`. `src/tests/xidml-create-document.xml` asserts it; noted in
+  `src/README.md`.
+- **Why:** without `IndexOptions` the Generate Index dialog proposes InDesign's own styles
+  (Index Level 1…4), so the index headings lost the style `Rejstřík – nadpis` (also its start in the
+  next column). Checked in InDesign: pending.

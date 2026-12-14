@@ -40,8 +40,8 @@ so `ukazka_ADOBE.idml` (the sample saved as IDML in InDesign 21.6) kept the topi
 markers: the Index panel showed the topics only under Topic, nothing under Reference, the placeholder
 index kept its estimated page numbers and Generate Index could not replace it. InDesign itself writes
 `Index` before `BackingStory` and the stories, and so does the generator since 2026-12-14 in both modes
-(the tests `xidml-create-document.xml` and `xidml-idml-template.xml` assert the order). Checked in
-InDesign: pending.
+(the tests `xidml-create-document.xml` and `xidml-idml-template.xml` assert the order); verified
+in InDesign 21.6 on 2026-12-14: the Reference view lists the entries with their page numbers.
 
 ## Overridden master items in InDesign 2026
 

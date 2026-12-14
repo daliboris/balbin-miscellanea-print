@@ -94,6 +94,7 @@
          <s:assert test="xs:integer(@pages) ge 20">The estimated page count (<s:value-of select="@pages"/>) is too low for chapters VIII–X.</s:assert>
          <s:assert test="xidml:part[@name = 'Resources/Preferences.xml']//TextPreference/@SmartTextReflow = 'true'">Smart text reflow is not on.</s:assert>
          <s:assert test="count(xidml:part[@name = 'designmap.xml']//Topic) gt 400">Index topics are missing.</s:assert>
+         <s:assert test="xidml:part[@name = 'Resources/Preferences.xml']//IndexOptions[@Level1Style = 'ParagraphStyle/Rejstřík – nadpis' and @Level2Style = 'ParagraphStyle/Rejstřík 1' and @IncludeSectionHeadings = 'false']">IndexOptions should offer the index styles of the configuration in Generate Index.</s:assert>
          <s:assert test="xidml:part[@name = 'designmap.xml']/Document/Index &lt;&lt; xidml:part[@name = 'designmap.xml']/Document/(idPkg:BackingStory | idPkg:Story)[1]">The Index must precede the stories in designmap.xml (InDesign drops markers of topics it has not read yet).</s:assert>
          <s:assert test="not($stories//CharacterStyleRange[ends-with(@AppliedCharacterStyle, '/Rejstříková značka')])">Index symbols are off by default (parameter index-marks).</s:assert>
          <s:assert test="every $a in .//TextFrame[@AppliedObjectStyle = 'ObjectStyle/Marginálie']/AnchoredObjectSetting satisfies ($a/@SpineRelative = 'true' and $a/@AnchorPoint = 'TopRightAnchor'

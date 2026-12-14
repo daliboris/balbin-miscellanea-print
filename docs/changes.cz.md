@@ -1,4 +1,4 @@
-<!-- source-version: 2026-12-14T02:27:30 -->
+<!-- source-version: 2026-12-14T03:20:47 -->
 # Změny
 
 ## 2026-11-25 – Oprava `err:XC0120` z `p:archive-manifest`
@@ -430,3 +430,15 @@
   strana obsahu `O` dostala `reserve="1"` (dříve žádný, tedy `0`); poznámka v `src/README.md`.
 - **Proč:** požadavek uživatele. Vzorek TEI má nyní 34 stran místo 30 (obsah 2 strany místo 1, text 23
   stran místo 20).
+
+## 2026-12-14 – Generovat rejstřík nabídne styly rejstříků z konfigurace
+
+- **Požadavek:** po Generovat rejstřík v InDesignu ztratily nadpisy jednotlivých rejstříků formátování.
+- **Co:** `Resources/Preferences.xml` dostane `IndexOptions`, má-li konfigurace `idc:indexes`
+  (`idf:index-options-attributes` v `src/xslt/modules/idml-resources.xsl`): úroveň 1 = `@heading-style`,
+  úroveň 2 = `@level1-style`, úrovně 3 a 4 = `@level2-style`, bez nadpisu, bez nadpisů oddílů rejstříku,
+  oddělovače `, ` jako v zástupné sazbě; v režimu šablony tyto atributy přepíší atributy `IndexOptions`
+  šablony. Kontroluje to `src/tests/xidml-create-document.xml`; poznámka v `src/README.md`.
+- **Proč:** bez `IndexOptions` dialog Generovat rejstřík nabídne vlastní styly InDesignu (Úroveň
+  rejstříku 1…4), takže nadpisy rejstříků přišly o styl `Rejstřík – nadpis` (i o začátek v dalším
+  sloupci). Ověření v InDesignu: zatím chybí.

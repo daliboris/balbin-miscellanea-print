@@ -308,5 +308,7 @@ Pro jiné TEI stačí napsat vlastní XSLT, které vytvoří `ict:content` se st
   a mezera jsou na začátku skriptu.
 - **Rejstříky:** Okno › Text a tabulky › Rejstřík, v nabídce panelu Generovat rejstřík… (Nahradit
   existující rejstřík), bez nadpisů oddílů rejstříku; úroveň 1 = `Rejstřík – nadpis`, úroveň 2 =
-  `Rejstřík 1`, úroveň 3 = `Rejstřík 2`. Poprvé zástupná sazba rejstříku nahradit nejde: smazat její text
+  `Rejstřík 1`, úroveň 3 = `Rejstřík 2`. Tyto volby (styly z `idc:indexes`, oddělovače jako v zástupné
+  sazbě) generátor předvyplní (`IndexOptions` v `Preferences.xml`). Poprvé zástupná sazba rejstříku nahradit nejde: smazat
+  její text
   (Ctrl+A v rámečku rejstříku, Delete) a vygenerovaný rejstřík umístit kliknutím do prvního rámečku.

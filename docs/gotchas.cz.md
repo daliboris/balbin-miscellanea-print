@@ -1,4 +1,4 @@
-<!-- source-version: 2026-12-14T02:13:29 -->
+<!-- source-version: 2026-12-14T03:20:38 -->
 # Úskalí
 
 ## `p:archive-manifest` po `p:archive` potřebuje `relative-to`
@@ -40,7 +40,7 @@ příběhy, takže `ukazka_ADOBE.idml` (ukázka uložená jako IDML v InDesignu 
 žádnou z 27 značek: panel Rejstřík ukazoval témata jen v režimu Téma, v režimu Odkaz nic, zástupný
 rejstřík zůstal s odhadnutými čísly stran a Generovat rejstřík ho nemohl nahradit. InDesign sám zapisuje
 `Index` před `BackingStory` a příběhy a od 2026-12-14 i generátor, v obou režimech (pořadí kontrolují testy
-`xidml-create-document.xml` a `xidml-idml-template.xml`). Ověření v InDesignu: zatím chybí.
+`xidml-create-document.xml` a `xidml-idml-template.xml`); ověřeno v InDesignu 21.6 dne 2026-12-14: režim Odkaz ukazuje hesla s čísly stran.
 
 ## Přepsané objekty vzorových stran v InDesignu 2026
 
