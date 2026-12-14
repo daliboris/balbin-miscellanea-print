@@ -1,3 +1,26 @@
+Balbín's Miscellanea – print edition (balbin-miscellanea-print)
+
+Generator of Adobe InDesign templates (IDML) for the print edition of the
+Czech translation of Bohuslav Balbín's Miscellanea historica regni Bohemiae
+(Decas II, Liber I and Liber II): XProc 3.0 pipelines and XSLT 3.0
+stylesheets that build an IDML template from a configuration XML (page size,
+margins, styles, master pages, footnotes, marginalia, indexes) and typeset the
+TEI source document into a new IDML.
+
+Copyright (C) 2026 Boris Lehečka
+
+This program is free software: you can redistribute it and/or modify it
+under the terms of the GNU General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option)
+any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU General Public License below for more
+details.
+
+-------------------------------------------------------------------------------
+
                     GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007
 
